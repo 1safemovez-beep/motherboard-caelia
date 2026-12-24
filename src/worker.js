@@ -1,7 +1,7 @@
 // Caelia Motherboard — Cloudflare Worker
 // © 2026 Alicia Spears / Caelia Systems
 // Serves the dashboard (index.html and assets/). The dashboard talks to
-// https://backend.caeliasystems.com/api, which connects to Caelia's brain.
+// https://api.caeliasystems.com/api, which connects to Caelia's brain.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

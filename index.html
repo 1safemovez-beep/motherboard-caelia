@@ -546,7 +546,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
     <div class="acard" style="margin-bottom:12px">
       <h4>🔐 Motherboard ↔ Caelia Brain</h4>
       <div class="rowflex"><span class="note" id="signedInUntil" style="margin:0;flex:1"></span><button class="btn sm" id="adminLock">Lock (sign out)</button></div>
-      <p class="note" id="brainStatus">Checking https://backend.caeliasystems.com …</p>
+      <p class="note" id="brainStatus">Checking https://api.caeliasystems.com …</p>
     </div>
     <div class="acard" style="margin-bottom:12px">
       <div class="rowflex"><h4 style="margin:0">🛰 Caelia Status</h4><span class="note" id="csTime" style="margin:0 0 0 auto"></span><button class="btn sm" id="csRefresh">↻ Refresh</button></div>
@@ -681,7 +681,7 @@ Acceptance is never surrender, weakness, or approval of what is wrong.</div>
    is absent, the UI says so plainly and keeps working locally.
 ================================================================ */
 const BrainAPI = {
-  endpoint: "https://backend.caeliasystems.com/api",
+  endpoint: "https://api.caeliasystems.com/api",
   connected: false,
   // Device pass from signing in with Alicia's password (kept on this device ~90 days).
   pass: (()=>{ try{ sessionStorage.removeItem("caelia_owner_token"); const p=JSON.parse(localStorage.getItem("caelia_session")||"null");

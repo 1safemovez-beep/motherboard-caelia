@@ -281,7 +281,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 .msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;margin-bottom:10px}
 .msg.u{align-self:flex-end;background:linear-gradient(135deg,rgba(56,225,255,.25),rgba(91,140,255,.2));border:1px solid var(--line)}
 .msg.c{align-self:flex-start;background:rgba(24,34,84,.8);border:1px solid var(--line2)}
-.msg.sys{align-self:center;background:rgba(255,207,92,.08);border:1px dashed var(--warn);color:var(--warn);font-size:12px;text-align:center}
+.msg.sys{align-self:stretch;background:linear-gradient(135deg,rgba(56,225,255,.10),rgba(176,107,255,.12));border:1px solid rgba(140,90,255,.55);color:#ffffff;font-size:13px;text-align:left;box-shadow:0 0 18px rgba(91,140,255,.16)}
 #chatBox{display:flex;flex-direction:column;flex:1;min-height:300px}
 #chatLog{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:6px 2px;max-height:46vh}
 .ph{border:1.5px dashed rgba(120,160,255,.35);border-radius:12px;padding:22px 14px;text-align:center;color:var(--dim);
@@ -353,7 +353,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
   background:rgba(12,20,54,.97);border:1px solid var(--cyan);border-radius:12px;padding:11px 20px;font-size:13px;
   box-shadow:var(--glow-c);transition:transform .3s;max-width:88vw;text-align:center}
 #toast.show{transform:translateX(-50%)}
-.backendTag{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--warn);border:1px solid var(--warn);
+.backendTag{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--cyan);border:1px solid var(--purple);
   border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle}
 @media(max-width:1180px){#dashgrid{grid-template-columns:220px 1fr}#rightCol{display:none}#counters{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:860px){#app{grid-template-columns:64px 1fr}#sidebar .navitem span{display:none}#dashgrid{grid-template-columns:1fr}.admingrid{grid-template-columns:1fr}}
@@ -899,12 +899,13 @@ function chatHTML(target){ return `
   <div id="chatBox"><div id="chatLog"></div>
     <div class="rowflex" style="margin-top:8px">
       <input class="tinput" id="chatInput" placeholder="Ask ${target==="private"?"Caelia privately":"Caelia"} anything...">
+      <button class="icobtn" id="chatMic" title="Talk to Caelia" aria-label="Talk to Caelia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="btn" id="chatSend">Send</button>
     </div></div>`; }
 function bindChat(target){
   const log=$("#chatLog");
   const msgs=target==="private"?state.privChat||(state.privChat=[]):state.chat;
-  log.innerHTML=msgs.map(m=>`<div class="msg ${m.who}">${esc(m.text)}</div>`).join("")||`<div class="msg sys">No messages yet. Say hello — Caelia's brain backend is not connected yet, so she will answer when it is live. Everything you type is saved.</div>`;
+  log.innerHTML=msgs.map(m=>`<div class="msg ${m.who}">${esc(m.text)}</div>`).join("")||`<div class="msg sys">Welcome. Type below or tap the microphone to talk with Caelia.</div>`;
   log.scrollTop=log.scrollHeight;
   const send=async()=>{
     const inp=$("#chatInput"), t=inp.value.trim(); if(!t)return; inp.value="";
@@ -916,6 +917,15 @@ function bindChat(target){
   };
   $("#chatSend").onclick=send;
   $("#chatInput").onkeydown=e=>{ if(e.key==="Enter") send(); };
+  $("#chatMic").onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ toast("Voice input isn't supported in this browser."); return; }
+    try{ const r=new SR(); r.lang="en-US";
+      r.onresult=e=>{ const t=e.results[0][0].transcript; $("#chatInput").value=t; toast("Heard: "+t); };
+      r.onerror=()=>toast("Couldn't hear that — try again.");
+      r.start(); toast("Listening... speak now.");
+    }catch(e){ toast("Microphone unavailable."); }
+  };
 }
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
 /* ---- TASKS ---- */

@@ -1,4 +1,4 @@
-name = "motherboard-caelia"
+name = "steep-feather-a83e"
 main = "src/worker.js"
 compatibility_date = "2026-10-06"
 

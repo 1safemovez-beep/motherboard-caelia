@@ -1248,6 +1248,7 @@ async function paintTutors(){
       <textarea data-ptext="${esc(x.id)}">${esc(x.lesson)}</textarea>
       ${x.why?`<p class="note" style="margin:4px 0 0"><b>Why:</b> ${esc(x.why)}</p>`:""}${x.example?`<p class="note" style="margin:2px 0 0"><b>Example:</b> ${esc(x.example)}</p>`:""}
       <div class="rowflex" style="margin-top:6px"><button class="btn sm" data-papprove="${esc(x.id)}">✓ Approve</button><button class="btn sm" data-preject="${esc(x.id)}">✕ Reject</button></div></div>`).join("");
+  if(l.ok){ brainLessons=l; paintTeach(); }
   const pend=l.ok?(l.pending||[]):[]; const appr=l.ok?(l.approved||[]):[];
   const dirs=pend.map(x=>`<div class="kv"><span>📜 ${esc(String(x.directive).slice(0,140))}</span><button class="btn sm" data-dapprove="${esc(x.id)}">✓ Into her core</button></div>`).join("");
   body.innerHTML=`<p class="note" style="margin:6px 0">Tutors available: <b>${esc(tutors)}</b></p>
@@ -1295,20 +1296,44 @@ function renderAdmin(){
   paintTeach(); paintTom(); paintTokens(); paintSafe(); paintSoul(); paintFailsafe(); paintOverrides(); paintMoney(); paintPriv();
   $("#roleSelect").value=state.role;
 }
+// Where each directive really is, from her brain's own lists (loaded by paintTutors).
+let brainLessons=null;
+function teachStatus(t){
+  if(t.st==="sending") return ["Sending…","dim"];
+  if(t.st==="failed") return ["Didn't send","warn"];
+  const has=list=>(list||[]).some(x=>t.id?x.id===t.id:x.directive===t.d);
+  if(brainLessons){
+    if(has(brainLessons.approved)) return ["In her core","ok"];
+    if(has(brainLessons.pending)) return ["Waiting for your approval","warn"];
+  }
+  if(t.st==="sent") return ["Reached her brain","ok"];
+  return brainLessons?["Not found in her brain","dim"]:["Not checked yet","dim"];
+}
 function paintTeach(){
-  $("#teachQueue").innerHTML=state.teachQueue.map((t,i)=>`<div class="kv"><span>📜 ${esc(t.d)}</span><b style="color:var(--warn)">QUEUED · LOCAL</b></div>`).join("")||`<p style="font-size:11px;color:var(--faint)">No directives queued.</p>`;
+  $("#teachQueue").innerHTML=state.teachQueue.map(t=>{ const [label,color]=teachStatus(t); return `<div class="kv" style="gap:12px"><span>📜 ${esc(t.d)}</span><b style="color:var(--${color});text-align:right;flex:0 0 auto;max-width:45%">${label}</b></div>`; }).join("")||`<p style="font-size:11px;color:var(--faint)">No directives queued.</p>`;
   const L=state.learning;
   $("#learnMetrics").innerHTML=[["Core learning",L.core,"#38e1ff"],["Experiential",L.experiential,"#b06bff"],["Ethics / soul",L.ethics,"#ff6bd8"]].map(x=>`
     <div class="rowflex" style="font-size:11px;margin:5px 0"><span style="width:110px">${x[0]}</span>
     <div style="flex:1;height:8px;border-radius:99px;background:rgba(10,18,50,.9)"><div style="height:100%;width:${x[1]}%;border-radius:99px;background:${x[2]};box-shadow:0 0 8px ${x[2]}"></div></div><b>${x[1]}%</b></div>`).join("");
 }
-async function teachDirective(d){ if(!d)return;
-  state.teachQueue.unshift({d,ts:Date.now()}); save(); paintTeach();
-  const r=await BrainAPI.teach(d); pushNeural("mem","Teaching queued: "+d.slice(0,40));
-  logActivity("📜","Directive taught: "+d.slice(0,34)); toast(r.note); }
-$$("#teachCtls button").forEach(b=>b.onclick=()=>{
-  if(b.dataset.t==="+ custom directive"){ $("#teachInput").focus(); return; } teachDirective(b.dataset.t); });
-$("#teachSend").onclick=()=>{ teachDirective($("#teachInput").value.trim()); $("#teachInput").value=""; };
+// Resolves to true once her brain has the directive.
+async function teachDirective(d){ if(!d) return false;
+  const item={d,ts:Date.now(),st:"sending"};
+  state.teachQueue.unshift(item); paintTeach();
+  const r=await BrainAPI.teach(d); const got=!!(r.ok&&r.brain&&r.brain.queued);
+  item.st=got?"sent":"failed"; if(got) item.id=r.brain.id;
+  save(); paintTeach();
+  if(!got){ toast("Didn't send. "+(r.note==="UNAUTHORIZED"?"Please sign in again.":"Caelia's brain didn't get it. Try again.")); return false; }
+  pushNeural("mem","Directive reached her brain: "+d.slice(0,40)); logActivity("📜","Directive sent: "+d.slice(0,34));
+  toast("Reached her brain. Approve it under Tutors & Lessons."); await paintTutors(); paintCaelia(); return true; }
+// Preset buttons start a lesson in the box. The name alone is never sent.
+const TEACH_PRESETS=$$("#teachCtls button").map(b=>b.dataset.t);
+$$("#teachCtls button").forEach(b=>b.onclick=()=>{ const i=$("#teachInput");
+  if(b.dataset.t!=="+ custom directive"){ i.value=b.dataset.t+": "; toast("Finish the lesson in your own words, then tap Teach"); }
+  i.focus(); });
+$("#teachSend").onclick=async()=>{ const i=$("#teachInput"), btn=$("#teachSend"), d=i.value.trim(); if(!d||btn.disabled) return;
+  if(TEACH_PRESETS.includes(d.replace(/[\s:]+$/,"").toLowerCase())){ toast("That's only the button's name. Add what she should do."); i.focus(); return; }
+  btn.disabled=true; const sent=await teachDirective(d); btn.disabled=false; if(sent) i.value=""; };
 $("#teachInput").onkeydown=e=>{ if(e.key==="Enter") $("#teachSend").click(); };
 /* ---- Tom's Secret Box: the backend's encrypted vault (container "toms-box") ---- */
 const tomErr=r=>{ const why=r.note||r.error||""; return /VAULT_LOCKED/.test(why)?"The box is locked: set VAULT_MASTER_KEY (password C) on the backend service."

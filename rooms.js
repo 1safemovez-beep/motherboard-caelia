@@ -71,7 +71,7 @@ function open_(B,r){
     $id("rmGName").value=""; const link=BrainAPI.endpoint.replace(/\/api\/?$/,"")+"/guest#"+d.key, give=kind==="AI"?d.key:link;
     $id("rmKey").innerHTML=`<p style="margin-top:10px"><b>${esc(d.name)}'s ${kind==="AI"?"key":"link"}</b>, shown only this once. Send it to them yourself. Anyone who has it can come in as ${esc(d.name)}.</p><input class="tinput" id="rmGive" readonly aria-label="Invitation"><button class="btn sm ghost" id="rmCopy" type="button" style="margin-top:8px">Copy</button>`;
     $id("rmGive").value=give; $id("rmCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(give); $id("rmCopy").textContent="Copied"; }catch(e){ $id("rmGive").select(); } }; };
-  mic.paint(); load();
+  mic.paint(); setTimeout(load,0); // the panel is marked open just after this runs
 }
 function tell(t){ note=t||""; const e=$id("rmNote"); if(e) e.textContent=note; }
 async function load(){

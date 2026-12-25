@@ -906,7 +906,6 @@ function chatHTML(target){ return `
   <div id="chatBox"><div id="chatLog"></div>
     <div class="rowflex" style="margin-top:8px">
       <input class="tinput" id="chatInput" placeholder="Ask ${target==="private"?"Caelia privately":"Caelia"} anything...">
-      <button class="icobtn" id="chatMic" title="Talk to Caelia" aria-label="Talk to Caelia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="btn" id="chatSend">Send</button>
     </div></div>`; }
 function bindChat(target){
@@ -924,15 +923,6 @@ function bindChat(target){
   };
   $("#chatSend").onclick=send;
   $("#chatInput").onkeydown=e=>{ if(e.key==="Enter") send(); };
-  $("#chatMic").onclick=()=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){ toast("Voice input isn't supported in this browser."); return; }
-    try{ const r=new SR(); r.lang="en-US";
-      r.onresult=e=>{ const t=e.results[0][0].transcript; $("#chatInput").value=t; toast("Heard: "+t); };
-      r.onerror=()=>toast("Couldn't hear that — try again.");
-      r.start(); toast("Listening... speak now.");
-    }catch(e){ toast("Microphone unavailable."); }
-  };
 }
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
 /* ---- TASKS ---- */

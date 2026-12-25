@@ -7,6 +7,7 @@
 const css=document.createElement("style");
 css.textContent=`
 #drawer.wide{width:min(1180px,100vw)}
+body:has(#drawer.wide.open) #installMotherboard{display:none!important}
 .rm{display:flex;flex-direction:column;gap:12px;font-size:15px}
 .rm .card h4{font-size:15px}.rm small{color:var(--dim);font-size:13px}
 .rm .btn,.rm .tinput{font-size:15px}.rm .btn{min-height:44px}

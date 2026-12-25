@@ -396,6 +396,9 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 <aside id="sidebar">
   <button class="navitem active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></button>
   <button class="navitem" data-view="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><span>Chat</span></button>
+  <button class="navitem" data-view="classroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4L2 9l10 5 10-5zM6 11.5V17c2 2 10 2 12 0v-5.5"/></svg><span>Classroom</span></button>
+  <button class="navitem" data-view="strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg><span>Strategy</span></button>
+  <button class="navitem" data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg><span>Guest Room</span></button>
   <button class="navitem" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg><span>Tasks</span></button>
   <button class="navitem" data-view="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Apps</span></button>
   <button class="navitem" data-view="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/><path d="M12 8V4M8 4h8"/></svg><span>Agents</span></button>
@@ -433,6 +436,9 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
       <section class="panel">
         <div class="ptitle">⚡ Quick Actions <button class="plus" data-act="quickadd" title="Add action">+</button></div>
         <ul class="qalist">
+          <li><button data-view="classroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4L2 9l10 5 10-5zM6 11.5V17c2 2 10 2 12 0v-5.5"/></svg>Caelia's Classroom<span class="chev">›</span></button></li>
+          <li><button data-view="strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg>Strategy Room<span class="chev">›</span></button></li>
+          <li><button data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg>Guest Room<span class="chev">›</span></button></li>
           <li><button data-act="newchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>New Chat<span class="chev">›</span></button></li>
           <li><button data-act="newtask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>Create a Task<span class="chev">›</span></button></li>
           <li><button data-act="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload a File<span class="chev">›</span></button></li>
@@ -878,18 +884,19 @@ function openView(v,arg){ drawerView=v; drawerArg=arg||null;
   $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view===v||(v==="dashboard"&&n.dataset.view==="dashboard")));
   if(v==="dashboard"){ $("#drawer").classList.remove("open"); return; }
   renderView(); $("#drawer").classList.add("open"); }
-function closeDrawer(){ $("#drawer").classList.remove("open"); $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="dashboard")); }
+function closeDrawer(){ if(window.leaveRoom) leaveRoom(); $("#drawer").classList.remove("open"); $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="dashboard")); }
 $("#drawerClose").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); closeModal(); $("#admin").classList.remove("open"); }});
 $$(".navitem").forEach(n=>n.onclick=()=>openView(n.dataset.view));
 document.addEventListener("click",e=>{ const el=e.target.closest("[data-view]"); if(el&&!el.classList.contains("navitem")&&!el.classList.contains("orb")&&!el.classList.contains("count")&&!el.classList.contains("engcard")) openView(el.dataset.view); });
 
-const VTITLES={chat:"💬 Chat with Caelia",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
+const VTITLES={chat:"💬 Chat with Caelia",classroom:"🎓 Caelia's Classroom",strategy:"♟ Strategy Room",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
 
 function renderView(){
   const v=drawerView, B=$("#drawerBody");
   $("#drawerTitle").textContent=VTITLES[v]||v;
-  ({chat:vChat,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
+  if(!["classroom","strategy","guest"].includes(v)) leaveRoom();
+  ({chat:vChat,classroom:vClassroom,strategy:vStrategy,guest:vGuest,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
     notes:vNotes,memory:vMemory,automations:vAutomations,analytics:vAnalytics,engines:vEngines,
     marketplace:vMarketplace,settings:vSettings}[v]||vDashboard)(B);
 }
@@ -899,7 +906,6 @@ function chatHTML(target){ return `
   <div id="chatBox"><div id="chatLog"></div>
     <div class="rowflex" style="margin-top:8px">
       <input class="tinput" id="chatInput" placeholder="Ask ${target==="private"?"Caelia privately":"Caelia"} anything...">
-      <button class="icobtn" id="chatMic" title="Talk to Caelia" aria-label="Talk to Caelia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="btn" id="chatSend">Send</button>
     </div></div>`; }
 function bindChat(target){
@@ -917,15 +923,6 @@ function bindChat(target){
   };
   $("#chatSend").onclick=send;
   $("#chatInput").onkeydown=e=>{ if(e.key==="Enter") send(); };
-  $("#chatMic").onclick=()=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){ toast("Voice input isn't supported in this browser."); return; }
-    try{ const r=new SR(); r.lang="en-US";
-      r.onresult=e=>{ const t=e.results[0][0].transcript; $("#chatInput").value=t; toast("Heard: "+t); };
-      r.onerror=()=>toast("Couldn't hear that — try again.");
-      r.start(); toast("Listening... speak now.");
-    }catch(e){ toast("Microphone unavailable."); }
-  };
 }
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
 /* ---- TASKS ---- */
@@ -1434,5 +1431,6 @@ buildOrbs(); renderCounters(); renderActivity(); renderPins(); renderSys(); rend
 if(state.voiceOut) $("#speakToggle").style.boxShadow="var(--glow-c)";
 save();
 </script>
+<script src="rooms.js"></script>
 </body>
 </html>

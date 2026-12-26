@@ -23,6 +23,7 @@ body:has(#drawer.wide.open) #installMotherboard{display:none!important}
 .rm-th{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(12,20,54,.6);display:flex;flex-direction:column;gap:8px}
 .rm-th .msg{align-self:stretch;max-width:none;margin:0}.rm-th>summary{cursor:pointer;min-height:30px;overflow-wrap:anywhere}
 .rm-m{display:flex;flex-direction:column;gap:4px}.rm-m .put{align-self:flex-end;font-size:13px;color:var(--cyan);background:none;border:0;min-height:34px;padding:4px 8px}
+.rm .tag{color:var(--txt);font-size:13.5px}
 .rm-sub{border-color:var(--cyan)}.rm-sub p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
 .rm-log .msg{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.rm-log .msg i{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-bottom:3px}
 .rm-to{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -48,6 +49,7 @@ const set=(id,html)=>{ if(sig[id]!==html){ sig[id]=html; const e=$id(id); if(e) 
 const who=(id)=>id==="alicia"?"You":(S.seats.find(s=>s.id===id)||{name:"A guest who was removed"}).name;
 const when=(ts)=>new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 
+const tagged=(m)=>m.tag||who(m.from); // Guest Room messages carry a name tag the room put on
 const learns=()=>S.columns.some(c=>c.id==="learned");
 
 function signIn(B){
@@ -79,7 +81,7 @@ function open_(B,r){
     if(await post("/cards",{title:t,detail:$id("rmDetail").value.trim(),col:$id("rmCol").value})){ $id("rmCard").value=""; $id("rmDetail").value=""; tell("Card added."); } };
   if(r==="guest") $id("rmGuest").innerHTML=`<div class="card"><h4>Invite a guest</h4><p style="margin-bottom:8px"><small>They see the subject you set and what is said to them in this room. Not your board, workbook or any other room. Caelia comes in here without her memory, core or tools.</small></p>
     <div class="rowflex" style="flex-wrap:wrap"><input class="tinput" id="rmGName" maxlength="40" placeholder="Name" aria-label="Guest name" style="flex:1 1 160px;width:auto"><select class="tinput" id="rmGKind" aria-label="Kind of guest" style="width:auto"><option value="person">Person</option><option value="company">Company</option><option value="AI">AI</option></select><input class="tinput" id="rmGRole" maxlength="80" placeholder="Role, like Chief of Staff" aria-label="Guest's role"><button class="btn" id="rmInvite" type="button">Make invitation</button></div><div id="rmKey"></div></div>`;
-  if(r==="guest") $id("rmInvite").onclick=async()=>{ const name=$id("rmGName").value.trim(), kind=$id("rmGKind").value; if(!name) return tell("Give the guest a name."); const d=await post("/invite",{name,kind,role:$id("rmGRole").value.trim()}); if(!d) return;
+  if(r==="guest") $id("rmInvite").onclick=async()=>{ const name=$id("rmGName").value.trim(), kind=$id("rmGKind").value; if(!name) return tell("Give the guest a name."); if(!$id("rmGRole").value.trim()) return tell("Give the guest a role, like Chief of Staff. It goes on their name tag."); const d=await post("/invite",{name,kind,role:$id("rmGRole").value.trim()}); if(!d) return;
     $id("rmGName").value=""; $id("rmGRole").value=""; const link=BrainAPI.endpoint.replace(/\/api\/?$/,"")+"/guest#"+d.key, give=kind==="AI"?d.key:link;
     $id("rmKey").innerHTML=`<p style="margin-top:10px"><b>${esc(d.name)}'s ${kind==="AI"?"key":"link"}</b>, shown only this once. Send it to them yourself. Anyone who has it can come in as ${esc(d.name)}.</p><input class="tinput" id="rmGive" readonly aria-label="Invitation"><button class="btn sm ghost" id="rmCopy" type="button" style="margin-top:8px">Copy</button>`;
     $id("rmGive").value=give; $id("rmCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(give); $id("rmCopy").textContent="Copied"; }catch(e){ $id("rmGive").select(); } }; };
@@ -119,7 +121,7 @@ function cardHTML(c){
   return `<details class="rm-card" data-card="${esc(k)}" ${opened.has(k)?"open":""}><summary><b>#${c.n}</b> ${esc(c.title)}${wait?"<br><small>Waiting for you, at the top</small>":""}${c.problem?`<br><small style="color:var(--warn)">Stopped: ${esc(c.problem)}</small>`:""}${c.busy?"<br><small>Working on it now…</small>":""}</summary>${body}<div class="acts">${acts}${move}</div></details>`;
 }
 function paint(first){
-  set("rmSeats",S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b>${s.guest?`<small>${esc(s.role||"No role yet")} · ${ago(s.lastSeen)}</small>`:""}<span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-gone="${esc(s.id)}">${sure===s.id?"Tap again: key stops for good":"Remove"}</button> <button type="button" data-role="${esc(s.id)}">${s.role?"Change role":"Add role"}</button>`:""}</div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">${room==="guest"?"Host. ":""}You hold the doors</span></div>`);
+  set("rmSeats",S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b>${s.guest?`<small>${s.role?"guest/"+esc(s.role):"Needs a role for the name tag"} · ${ago(s.lastSeen)}</small>`:""}<span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-gone="${esc(s.id)}">${sure===s.id?"Tap again: key stops for good":"Remove"}</button> <button type="button" data-role="${esc(s.id)}">${s.role?"Change role":"Add role"}</button>`:""}</div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">${room==="guest"?"host/owner. ":""}You hold the doors</span></div>`);
   set("rmWait",(S.cards.some(c=>c.claim)||S.secretary.length)?`<div class="card" style="border-color:var(--pink)"><h4>Waiting for you</h4>`+
     S.cards.filter(c=>c.claim).map(c=>`<div class="rm-card"><b>#${c.n} ${esc(c.title)}</b><p>${learns()?"She says she learned: ":"Suggested solution: "}${esc(c.claim.solution||c.claim.bullet)}</p><small>Checked by: ${esc(c.claim.checkedBy)}. AI can be wrong.</small>
       <div class="acts">${btn("yes",c.id,learns()?"Yes, she learned it":"Yes, solved","")}${btn("no",c.id,"No")}${btn("notyet",c.id,"Not yet, keep working")}</div></div>`).join("")+
@@ -143,12 +145,12 @@ function showTab(){
 function threads(){
   const by=new Map(S.talk.map(m=>[m.id,m])), root=(m)=>{ let r=m,i=0; while(r.re&&by.has(r.re)&&i++<9) r=by.get(r.re); return r.id; }, T=new Map();
   S.talk.forEach(m=>{ const k=root(m); T.has(k)?T.get(k).push(m):T.set(k,[m]); });
-  const one=(m)=>`<div class="rm-m"><div class="msg ${m.from==="alicia"?"u":"c"}"><i>${esc(who(m.from))}${m.private?" · private with "+esc(m.heard.map(who).join(" and ")):""} · ${when(m.ts)}</i>${esc(m.text)}</div>`+
+  const one=(m)=>`<div class="rm-m"><div class="msg ${m.from==="alicia"?"u":"c"}"><i>${m.tag?`<b class="tag">${esc(m.tag)}</b>${m.from==="alicia"?" (you)":""}`:esc(who(m.from))}${m.private?" · private with "+esc(m.heard.map(who).join(" and ")):""} · ${when(m.ts)}</i>${esc(m.text)}</div>`+
     (m.waitingOn&&m.waitingOn.length?`<small>Waiting on ${esc(m.waitingOn.map(who).join(", "))}…</small>`:"")+
     Object.entries(m.failed||{}).map(([s,w])=>`<p><small style="color:var(--warn)">${esc(who(s))} ${esc(w)}.</small> <button class="btn sm ghost" type="button" data-retry="${esc(m.id)}" data-seat="${esc(s)}">Try again</button></p>`).join("")+
     `<button type="button" class="put" data-put="${esc(m.id)}">${put.has(m.id)?"On the board ✓":"Put on board"}</button></div>`;
   return [...T.values()].reverse().map((l,i)=>{ const k="t-"+l[0].id, t=l[0].text; if(i===0) return `<div class="rm-th">${l.map(one).join("")}</div>`;
-    return `<details class="rm-th" data-card="${esc(k)}" ${opened.has(k)?"open":""}><summary><b>${esc(who(l[0].from))}:</b> ${esc(t.length>90?t.slice(0,89)+"…":t)}<br><small>${when(l[0].ts)} · ${l.length-1} ${l.length===2?"answer":"answers"}</small></summary>${l.map(one).join("")}</details>`; }).join("");
+    return `<details class="rm-th" data-card="${esc(k)}" ${opened.has(k)?"open":""}><summary><b>${esc(tagged(l[0]))}:</b> ${esc(t.length>90?t.slice(0,89)+"…":t)}<br><small>${when(l[0].ts)} · ${l.length-1} ${l.length===2?"answer":"answers"}</small></summary>${l.map(one).join("")}</details>`; }).join("");
 }
 function paintSubject(){
   if(room!=="guest"||!S) return; const s=S.subject;
@@ -171,13 +173,13 @@ document.addEventListener("click",async e=>{
     if(r){ if(r.memory==="waiting") tell("Closed. This would change how Caelia behaves, so it is also waiting for you on her memory page."); else if(r.memory==="saved") tell("Yes. It's in her memory now."); else if(r.started) tell("Started. You can leave this open or come back later."); } return; }
   if(d.tab){ tab=d.tab; return showTab(); }
   if(d.put){ const m=S.talk.find(x=>x.id===d.put); if(!m||put.has(m.id)) return; const t=m.text.replace(/\s+/g," ").trim(), first=t.split(/(?<=[.!?])\s/)[0];
-    if(await post("/cards",{title:(first.length>140?first.slice(0,139)+"…":first),detail:who(m.from)+": "+m.text.slice(0,3900)})){ put.add(m.id); tell("On the board."); paint(); } return; }
+    if(await post("/cards",{title:(first.length>140?first.slice(0,139)+"…":first),detail:tagged(m)+": "+m.text.slice(0,3900)})){ put.add(m.id); tell("On the board."); paint(); } return; }
   if(d.sub==="edit"){ editing=true; return paintSubject(); }
   if(d.sub==="cancel"){ editing=false; return paintSubject(); }
   if(d.sub==="save"){ const title=$id("rmSubT").value.trim(); if(!title) return tell("Give the subject a name."); if(await post("/subject",{title,detail:$id("rmSubD").value.trim()})){ editing=false; tell("Everyone in the room can see the subject now."); paintSubject(); } return; }
   if(d.sub==="close"){ if(await post("/subject",{title:""})) tell("Subject closed."); return; }
   if(d.through){ return void post("/through",d.through==="stop"?{stop:true}:{rounds:+d.through}); }
-  if(d.role){ const s=S.seats.find(x=>x.id===d.role); const v=prompt("What is "+s.name+"'s role? Everyone in the room will see it.",s.role||""); if(v!==null) await post("/introduce",{seat:s.id,role:v.trim()}); return; }
+  if(d.role){ const s=S.seats.find(x=>x.id===d.role); const v=prompt("What is "+s.name+"'s role? Everyone in the room will see it.",s.role||""); if(v!==null&&!v.trim()) return tell("A guest needs a role for their name tag."); if(v!==null) await post("/introduce",{seat:s.id,role:v.trim()}); return; }
   if(d.door!==undefined) return void post("/door",{seat:d.door,open:!!d.open});
   if(d.gone){ if(sure!==d.gone){ sure=d.gone; paint(); setTimeout(()=>{ if(sure===d.gone){ sure=""; if(live()&&S) paint(); } },5000); return; } sure=""; return void post("/uninvite",{seat:d.gone}); }
   if(d.away!==undefined) return void post("/away",{on:!!d.away});

@@ -153,8 +153,8 @@ function paintSubject(){
     <p><small>Every guest in the room can read this. Leave out passwords and anything private.</small></p><div class="rowflex"><button class="btn" type="button" data-sub="save">Open this subject</button>${s?`<button class="btn ghost" type="button" data-sub="cancel">Cancel</button>`:""}</div></div>`
     :`<div class="card rm-sub" style="margin-bottom:12px"><small>Subject</small><h4>${esc(s.title)}</h4>${s.detail?`<p>${esc(s.detail)}</p>`:""}<div class="rowflex"><button class="btn sm ghost" type="button" data-sub="edit">Change</button><button class="btn sm ghost" type="button" data-sub="close">Close subject</button></div></div>`);
   const n=S.seats.filter(x=>!x.guest&&x.open&&!/Not connected/.test(x.status)).length, t=S.through;
-  set("rmThrough",t?`<div class="rm-line" style="margin-top:10px"><span>${t.stopping?"Stopping after this answer…":`Talking it through, round ${t.round} of ${t.rounds}`}</span><button class="btn sm ghost" type="button" data-through="stop">Stop</button></div>`
-    :`<p style="margin-top:10px"><b>Talk it through</b><br><small>They go back and forth, then stop for you. Uses your AI credit.</small></p><div class="rowflex" style="flex-wrap:wrap">${[1,2,3].map(r=>`<button class="btn sm ghost" type="button" data-through="${r}" ${n?"":"disabled"}>${r} ${r===1?"round":"rounds"} (${n*r} answers)</button>`).join("")}</div>${S.throughNote?`<p><small>${esc(S.throughNote)}</small></p>`:""}`);
+  set("rmThrough",t?`<div class="rm-line" style="margin-top:10px"><span>${t.stopping?"Stopping after this answer…":`Talking it through, round ${t.round}${t.rounds?` of ${t.rounds}`:", until you stop it"}`}</span><button class="btn sm ghost" type="button" data-through="stop">Stop</button></div>`
+    :`<p style="margin-top:10px"><b>Talk it through</b><br><small>They go back and forth. You have no round cap. It stops when you tap Stop, when you speak, or at today's limit of ${S.max} answers. Uses your AI credit.</small></p><div class="rowflex" style="flex-wrap:wrap">${[1,3,5,10].map(r=>`<button class="btn sm ghost" type="button" data-through="${r}" ${n?"":"disabled"}>${r} ${r===1?"round":"rounds"} (${n*r} answers)</button>`).join("")}<button class="btn sm ghost" type="button" data-through="open" ${n?"":"disabled"}>Until I stop it</button></div>${S.throughNote?`<p><small>${esc(S.throughNote)}</small></p>`:""}`);
 }
 function paintBook(){ set("rmBook",`<div class="rm-line"><h4 style="margin:0">${esc(S.book)}</h4><span class="rowflex"><button class="btn sm ghost" type="button" data-book="see">${bookOpen?"Hide":"Read"}</button><button class="btn sm ghost" type="button" data-book="save">Download</button></span></div>${bookOpen?`<div class="rm-book" style="margin-top:10px">${esc(bookText)}</div>`:""}`); }
 document.addEventListener("toggle",e=>{ const k=e.target.dataset&&e.target.dataset.card; if(k) e.target.open?opened.add(k):opened.delete(k); },true);
@@ -172,7 +172,7 @@ document.addEventListener("click",async e=>{
   if(d.sub==="cancel"){ editing=false; return paintSubject(); }
   if(d.sub==="save"){ const title=$id("rmSubT").value.trim(); if(!title) return tell("Give the subject a name."); if(await post("/subject",{title,detail:$id("rmSubD").value.trim()})){ editing=false; tell("Everyone in the room can see the subject now."); paintSubject(); } return; }
   if(d.sub==="close"){ if(await post("/subject",{title:""})) tell("Subject closed."); return; }
-  if(d.through){ return void post("/through",d.through==="stop"?{stop:true}:{rounds:+d.through}); }
+  if(d.through){ return void post("/through",d.through==="stop"?{stop:true}:{rounds:d.through==="open"?"open":+d.through}); }
   if(d.door!==undefined) return void post("/door",{seat:d.door,open:!!d.open});
   if(d.away!==undefined) return void post("/away",{on:!!d.away});
   if(d.retry) return void post("/retry",{id:d.retry,seat:d.seat});

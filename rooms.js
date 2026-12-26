@@ -1,5 +1,6 @@
 "use strict";
-/* Caelia's Classroom, the Strategy Room and the Guest Room, on the Motherboard.
+/* The room screens on the Motherboard. This file is public, so it names only the Guest Room:
+ * Alicia's private rooms come from the backend after she signs in, and open from Hidden Admin.
  * © 2026 Alicia Spears / Caelia Systems
  * Talks to the backend with the same sign-in as the rest of the Motherboard. No keys here.
  * Everything written by an AI or typed on a card goes through esc() before it is shown. */
@@ -47,6 +48,8 @@ const set=(id,html)=>{ if(sig[id]!==html){ sig[id]=html; const e=$id(id); if(e) 
 const who=(id)=>id==="alicia"?"You":(S.seats.find(s=>s.id===id)||{name:"A guest who was removed"}).name;
 const when=(ts)=>new Date(ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 
+const learns=()=>S.columns.some(c=>c.id==="learned");
+
 function signIn(B){
   clearTimeout(timer);
   B.innerHTML=`<div class="rm"><div class="card"><h4>Sign in</h4><p style="margin-bottom:8px">This room is for you. Use your Motherboard password.</p>
@@ -86,7 +89,7 @@ function tell(t){ note=t||""; const e=$id("rmNote"); if(e) e.textContent=note; }
 async function load(){
   clearTimeout(timer); if(!live()) return mic.pause();
   const asked=room; const r=await api(""); if(!live()||room!==asked) return;
-  if(!r.ok){ if(/UNAUTHORIZED/i.test(r.note||"")){ BrainAPI.logout(); return signIn($id("drawerBody")); } tell(err(r)); timer=setTimeout(load,8000); return; }
+  if(!r.ok){ if(/UNAUTHORIZED/i.test(r.note||"")){ BrainAPI.logout(); toast("Please sign in again"); return; } tell(err(r)); timer=setTimeout(load,8000); return; }
   if(note.startsWith("Couldn't reach")) tell("");
   const first=!S; S=r; paint(first);
   const moving=S.through||S.talk.some(m=>m.waitingOn&&m.waitingOn.length)||S.cards.some(c=>c.busy);
@@ -110,22 +113,22 @@ function cardHTML(c){
   const body=(c.detail?`<p>${esc(c.detail)}</p>`:"")+(c.gap?`<p><small>Still unclear:</small> ${esc(c.gap)}</p>`:"")+
     (c.working&&c.working.length?`<p><small>What's working</small>\n${c.working.map(x=>"• "+esc(x)).join("\n")}</p>`:"")+(c.notWorking&&c.notWorking.length?`<p><small>What's not working</small>\n${c.notWorking.map(x=>"• "+esc(x)).join("\n")}</p>`:"")+
     c.log.map(l=>`<p><small>${esc(l.who)}, ${when(l.ts)}</small>\n${esc(l.text)}</p>`).join("");
-  const study=room==="classroom"?btn("work:claude",k,"Study with Claude")+btn("work:gpt",k,"Study with GPT")+btn("work:self",k,"Study by herself"):btn("work:any",k,"Work on this together");
+  const study=learns()?btn("work:claude",k,"Study with Claude")+btn("work:gpt",k,"Study with GPT")+btn("work:self",k,"Study by herself"):btn("work:any",k,"Work on this together");
   const acts=c.busy?"<small>Working on it now…</small>":wait?"":(c.col==="anything"||room==="guest"?"":study)+btn("yes",k,"Close: Yes")+btn("no",k,"Close: No");
-  const move=c.busy?"":`<select class="tinput" data-move="${esc(k)}" aria-label="Move card" style="width:auto;font-size:13.5px"><option value="">Move to…</option>${S.columns.filter(x=>x.id!==c.col&&!(room==="classroom"&&x.id==="learned")).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`+btn("delete",k,sure===k?"Tap again to delete for good":"Delete");
+  const move=c.busy?"":`<select class="tinput" data-move="${esc(k)}" aria-label="Move card" style="width:auto;font-size:13.5px"><option value="">Move to…</option>${S.columns.filter(x=>x.id!==c.col&&!(learns()&&x.id==="learned")).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`+btn("delete",k,sure===k?"Tap again to delete for good":"Delete");
   return `<details class="rm-card" data-card="${esc(k)}" ${opened.has(k)?"open":""}><summary><b>#${c.n}</b> ${esc(c.title)}${wait?"<br><small>Waiting for you, at the top</small>":""}${c.problem?`<br><small style="color:var(--warn)">Stopped: ${esc(c.problem)}</small>`:""}${c.busy?"<br><small>Working on it now…</small>":""}</summary>${body}<div class="acts">${acts}${move}</div></details>`;
 }
 function paint(first){
-  set("rmSeats",S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b>${s.guest?`<small>${esc(s.role||"No role yet")} · ${ago(s.lastSeen)}</small>`:""}<span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-gone="${esc(s.id)}">${sure===s.id?"Tap again: key stops for good":"Remove"}</button> <button type="button" data-role="${esc(s.id)}">${s.role?"Change role":"Add role"}</button>`:""}</div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">You hold the doors</span></div>`);
+  set("rmSeats",S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b>${s.guest?`<small>${esc(s.role||"No role yet")} · ${ago(s.lastSeen)}</small>`:""}<span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-gone="${esc(s.id)}">${sure===s.id?"Tap again: key stops for good":"Remove"}</button> <button type="button" data-role="${esc(s.id)}">${s.role?"Change role":"Add role"}</button>`:""}</div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">${room==="guest"?"Host. ":""}You hold the doors</span></div>`);
   set("rmWait",(S.cards.some(c=>c.claim)||S.secretary.length)?`<div class="card" style="border-color:var(--pink)"><h4>Waiting for you</h4>`+
-    S.cards.filter(c=>c.claim).map(c=>`<div class="rm-card"><b>#${c.n} ${esc(c.title)}</b><p>${room==="classroom"?"She says she learned: ":"Suggested solution: "}${esc(c.claim.solution||c.claim.bullet)}</p><small>Checked by: ${esc(c.claim.checkedBy)}. AI can be wrong.</small>
-      <div class="acts">${btn("yes",c.id,room==="classroom"?"Yes, she learned it":"Yes, solved","")}${btn("no",c.id,"No")}${btn("notyet",c.id,"Not yet, keep working")}</div></div>`).join("")+
+    S.cards.filter(c=>c.claim).map(c=>`<div class="rm-card"><b>#${c.n} ${esc(c.title)}</b><p>${learns()?"She says she learned: ":"Suggested solution: "}${esc(c.claim.solution||c.claim.bullet)}</p><small>Checked by: ${esc(c.claim.checkedBy)}. AI can be wrong.</small>
+      <div class="acts">${btn("yes",c.id,learns()?"Yes, she learned it":"Yes, solved","")}${btn("no",c.id,"No")}${btn("notyet",c.id,"Not yet, keep working")}</div></div>`).join("")+
     S.secretary.map(c=>`<div class="rm-card"><b>Secretary:</b> #${c.n} ${esc(c.title)} is closed. Keep the details, or just the one-line answer?<div class="acts">${btn("keep",c.id,"Keep the details","")}${btn("shrink",c.id,sure===c.id?"Tap again: details are deleted for good":"Just the one line")}</div></div>`).join("")+`</div>`:"");
   set("rmLog",threads()||`<p><small>Nothing said yet. Say something and everyone in the room hears it.</small></p>`);
   pick=pick.filter(p=>S.seats.some(s=>s.id===p&&s.open));
   set("rmTo",`<button type="button" data-to="" class="${pick.length?"":"on"}" aria-pressed="${!pick.length}">Everyone</button>`+S.seats.filter(s=>s.open).map(s=>`<button type="button" data-to="${s.id}" class="${pick.includes(s.id)?"on":""}" aria-pressed="${pick.includes(s.id)}">Only ${esc(s.name.replace(/ \(.*/,""))}</button>`).join("")+(pick.length?`<small style="align-self:center">Private: the others won't see this.</small>`:""));
   paintSubject(); showTab();
-  set("rmCol",S.columns.filter(c=>!(room==="classroom"&&c.id==="learned")).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""));
+  set("rmCol",S.columns.filter(c=>!(learns()&&c.id==="learned")).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""));
   set("rmBoard",S.columns.map(c=>{ const l=S.cards.filter(x=>x.col===c.id); return `<div class="rm-col"><h4>${esc(c.name)} (${l.length})</h4>${l.map(cardHTML).join("")||"<small>Empty</small>"}</div>`; }).join(""));
   set("rmFoot",`<div class="card"><div class="rm-line"><span>Answers used today</span><b>${S.used} of ${S.max}</b></div>
     ${room==="guest"?"<small>When a guest speaks, Caelia answers once. Claude and GPT speak when you talk or tap Talk it through.</small>":`<div class="rm-line" style="margin-top:10px"><span>Let them work on cards while I'm away<br><small>Up to ${S.awayMax} cards a day (${S.awayUsed} today). Uses your AI credit.</small></span><button class="btn ${S.away?"":"ghost"}" type="button" data-away="${S.away?"":"1"}" aria-pressed="${S.away}">${S.away?"On":"Off"}</button></div>`}</div>`);
@@ -214,6 +217,8 @@ const mic=(()=>{
       if(before===null) before=box().value; kept=box().value.trim(); want=true; tries=0; paint(); still(); say("Listening… take your time. Press Send when you're done."); listen(); },
     cancel(){ const b=before; const r=rec; rec=null; if(r) try{ r.abort(); }catch(e){} want=false; clearTimeout(again); clearTimeout(quiet); put(b||""); before=null; kept=""; paint(); say("Cancelled. Nothing was sent."); } };
 })();
-window.vClassroom=(B)=>open_(B,"classroom"); window.vStrategy=(B)=>open_(B,"strategy"); window.vGuest=(B)=>open_(B,"guest");
+window.openRoom=open_; window.vGuest=(B)=>open_(B,"guest");
+// Signing out leaves nothing from any room behind on the page.
+window.forgetRooms=()=>{ leaveRoom(); room=null; S=null; draft={}; sig={}; bookText=""; note=""; bookOpen=false; pick=[]; opened.clear(); put.clear(); };
 window.leaveRoom=()=>{ clearTimeout(timer); mic.off(); $id("drawer").classList.remove("wide"); };
 })();

@@ -396,8 +396,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 <aside id="sidebar">
   <button class="navitem active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></button>
   <button class="navitem" data-view="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><span>Chat</span></button>
-  <button class="navitem" data-view="classroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4L2 9l10 5 10-5zM6 11.5V17c2 2 10 2 12 0v-5.5"/></svg><span>Classroom</span></button>
-  <button class="navitem" data-view="strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg><span>Strategy</span></button>
   <button class="navitem" data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg><span>Guest Room</span></button>
   <button class="navitem" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg><span>Tasks</span></button>
   <button class="navitem" data-view="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Apps</span></button>
@@ -436,8 +434,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
       <section class="panel">
         <div class="ptitle">⚡ Quick Actions <button class="plus" data-act="quickadd" title="Add action">+</button></div>
         <ul class="qalist">
-          <li><button data-view="classroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4L2 9l10 5 10-5zM6 11.5V17c2 2 10 2 12 0v-5.5"/></svg>Caelia's Classroom<span class="chev">›</span></button></li>
-          <li><button data-view="strategy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/></svg>Strategy Room<span class="chev">›</span></button></li>
           <li><button data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg>Guest Room<span class="chev">›</span></button></li>
           <li><button data-act="newchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>New Chat<span class="chev">›</span></button></li>
           <li><button data-act="newtask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>Create a Task<span class="chev">›</span></button></li>
@@ -554,6 +550,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
       <div class="rowflex"><span class="note" id="signedInUntil" style="margin:0;flex:1"></span><button class="btn sm" id="adminLock">Lock (sign out)</button></div>
       <p class="note" id="brainStatus">Checking https://api.caeliasystems.com …</p>
     </div>
+    <div class="acard" id="myRooms" style="margin-bottom:12px" hidden></div>
     <div class="acard" style="margin-bottom:12px">
       <div class="rowflex"><h4 style="margin:0">🛰 Caelia Status</h4><span class="note" id="csTime" style="margin:0 0 0 auto"></span><button class="btn sm" id="csRefresh">↻ Refresh</button></div>
       <div id="csBody"><p class="note">Loading…</p></div>
@@ -719,7 +716,7 @@ const BrainAPI = {
       return {ok:false,status:res.status,error:d.error,note:d.note};
     }catch(e){ return {ok:false,error:"BACKEND_UNAVAILABLE"}; }
   },
-  logout(){ this.pass=null; try{localStorage.removeItem("caelia_session");}catch(e){} },
+  logout(){ this.pass=null; try{localStorage.removeItem("caelia_session");}catch(e){} dispatchEvent(new Event("caelia-signed-out")); },
   async chat(message){ return this.request("/chat",{message}); },
   async teach(directive){ return this.request("/teach",{directive,source:"alicia"}); },
   async failsafe(prompt){ return this.request("/failsafe",{prompt}); },
@@ -890,13 +887,16 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); cl
 $$(".navitem").forEach(n=>n.onclick=()=>openView(n.dataset.view));
 document.addEventListener("click",e=>{ const el=e.target.closest("[data-view]"); if(el&&!el.classList.contains("navitem")&&!el.classList.contains("orb")&&!el.classList.contains("count")&&!el.classList.contains("engcard")) openView(el.dataset.view); });
 
-const VTITLES={chat:"💬 Chat with Caelia",classroom:"🎓 Caelia's Classroom",strategy:"♟ Strategy Room",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
+let privateRooms=[]; // filled from the backend once Alicia is signed in, emptied when she signs out
+const VTITLES={chat:"💬 Chat with Caelia",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
 
 function renderView(){
   const v=drawerView, B=$("#drawerBody");
-  $("#drawerTitle").textContent=VTITLES[v]||v;
-  if(!["classroom","strategy","guest"].includes(v)) leaveRoom();
-  ({chat:vChat,classroom:vClassroom,strategy:vStrategy,guest:vGuest,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
+  const mine=BrainAPI.pass&&privateRooms.find(r=>r.id===v); // only there after Alicia signs in
+  if(mine){ $("#drawerTitle").textContent="△ "+mine.name; return openRoom(B,v); }
+  $("#drawerTitle").textContent=VTITLES[v]||"";
+  if(v!=="guest") leaveRoom();
+  ({chat:vChat,guest:vGuest,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
     notes:vNotes,memory:vMemory,automations:vAutomations,analytics:vAnalytics,engines:vEngines,
     marketplace:vMarketplace,settings:vSettings}[v]||vDashboard)(B);
 }
@@ -1208,11 +1208,28 @@ $("#bellBtn").onclick=()=>{ modal(`<h3>🔔 Notifications</h3>${state.activity.s
 function pushNeural(k,t){ state.neural.unshift({k,t,time:"just now"}); state.neural=state.neural.slice(0,8); save(); renderNeural(); }
 
 /* ================= HIDDEN ADMIN ================= */
-function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); logActivity("△","Hidden admin opened"); paintCaelia(); paintTutors();
+function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); logActivity("△","Hidden admin opened"); paintRooms(); paintCaelia(); paintTutors();
   const until=$("#signedInUntil"); if(until) until.textContent=BrainAPI.pass&&BrainAPI.pass.expiresAt?"● Signed in on this device until "+new Date(BrainAPI.pass.expiresAt).toLocaleDateString():"";
   setTimeout(async()=>{ const st=$("#brainStatus"); const r=await BrainAPI.health();
     if(st) st.textContent=!r.ok?"○ Backend not reachable yet — local Motherboard mode remains available."
       :r.brain&&r.brain.reachable?"● Caelia Brain connected — backend healthy":"○ Backend is up, but it can't reach Caelia's brain yet."; },50); }
+/* ================= PRIVATE ROOMS (hidden admin) =================
+   This page is public, so it does not carry the rooms' names. The backend gives them only to Alicia's sign-in. */
+async function paintRooms(){
+  const box=$("#myRooms"), pass=BrainAPI.pass; if(!pass) return;
+  const r=await BrainAPI.request("/rooms",undefined,"GET"); if(BrainAPI.pass!==pass) return;
+  if(!r.ok&&/UNAUTHORIZED/i.test(r.note||"")){ BrainAPI.logout(); return showGate("Please sign in again."); }
+  if(r.ok) privateRooms=r.rooms||[];
+  box.hidden=false;
+  box.innerHTML=`<h4>Your private rooms</h4>`+(privateRooms.length?`<div style="display:grid;gap:8px">${privateRooms.map(x=>`<button class="btn ghost" type="button" data-myroom="${esc(x.id)}" style="min-height:52px;text-align:left"><b>${esc(x.name)}</b><br><small>${esc(x.about||"")}</small></button>`).join("")}</div>`:`<p class="note">Couldn't load your rooms. Close Hidden Admin and open it again.</p>`);
+}
+$("#myRooms").addEventListener("click",e=>{ const b=e.target.closest("[data-myroom]"); if(b){ $("#admin").classList.remove("open"); openView(b.dataset.myroom); } });
+addEventListener("caelia-signed-out",()=>{
+  const open=privateRooms.some(r=>r.id===drawerView)||drawerView==="guest"; privateRooms=[]; $("#myRooms").innerHTML=""; $("#myRooms").hidden=true;
+  $("#admin").classList.remove("open"); if(window.forgetRooms) forgetRooms();
+  if(open){ closeDrawer(); $("#drawerBody").innerHTML=""; $("#drawerTitle").textContent=""; drawerView="dashboard"; }
+});
+addEventListener("storage",e=>{ if(e.key==="caelia_session"&&!e.newValue&&BrainAPI.pass) BrainAPI.logout(); }); // signed out in another tab
 /* ================= CAELIA STATUS + TUTORS (hidden admin) ================= */
 const HOW_COLORS={taught:"#ffcf5c","self-learned":"#34e0a1",prompted:"#38e1ff",unprompted:"#b06bff"};
 const HOW_LABEL={taught:"Taught by you","self-learned":"Learned on her own",prompted:"From questions",unprompted:"Unprompted"};

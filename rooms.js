@@ -54,9 +54,10 @@ const learns=()=>S.columns.some(c=>c.id==="learned");
 
 function signIn(B){
   clearTimeout(timer);
-  B.innerHTML=`<div class="rm"><div class="card"><h4>Sign in</h4><p style="margin-bottom:8px">This room is for you. Use your Motherboard password.</p>
+  B.innerHTML=`<div class="rm"><div class="card"><h4>${room==="guest"?"Alicia's sign-in":"Sign in"}</h4><p style="margin-bottom:8px">This room is for you. Use your Motherboard password.</p>
     <input class="tinput" id="rmPw" type="password" autocomplete="current-password" aria-label="Password"><button class="btn" id="rmIn" style="margin-top:8px">Sign in</button><p id="rmErr" role="status" style="margin-top:8px"></p></div></div>`;
   const go=async()=>{ const r=await BrainAPI.login($id("rmPw").value); if(r.ok) return open_(B,room); $id("rmErr").textContent=r.status===401?"That password didn't work.":"Couldn't sign in. Try again."; };
+  if(room==="guest"&&window.lounge) lounge.greet(B);
   $id("rmIn").onclick=go; $id("rmPw").onkeydown=e=>{ if(e.key==="Enter") go(); };
 }
 function open_(B,r){
@@ -72,7 +73,7 @@ function open_(B,r){
     <div data-pane="board"><div class="card"><h4>New card</h4><input class="tinput" id="rmCard" maxlength="200" placeholder="Jot it down" aria-label="New card">
       <textarea class="tinput" id="rmDetail" rows="2" maxlength="4000" placeholder="Details (optional)" aria-label="Card details" style="margin-top:8px"></textarea>
       <div class="rowflex" style="margin-top:8px;flex-wrap:wrap"><select class="tinput" id="rmCol" aria-label="Column" style="flex:1 1 180px;width:auto"></select><button class="btn" id="rmAdd" type="button">Add card</button></div></div>
-    <div id="rmBoard" class="rm-board" style="margin:12px 0"></div><div class="card"><div id="rmBook"></div></div></div><div id="rmFoot"></div></div>`; showTab();
+    <div id="rmBoard" class="rm-board" style="margin:12px 0"></div><div class="card"><div id="rmBook"></div></div></div><div id="rmFoot"></div></div>`; showTab(); if(r==="guest"&&window.lounge) lounge.open(B);
   $id("rmText").value=draft[r]||"";
   $id("rmText").oninput=()=>{ draft[room]=$id("rmText").value; };
   $id("rmText").onfocus=()=>mic.pause("Paused so you can fix it. Tap Speak to keep going.");
@@ -123,7 +124,7 @@ function paint(first){
   set("rmLog",threads()||`<p><small>Nothing said yet. Say something and everyone in the room hears it.</small></p>`);
   pick=pick.filter(p=>S.seats.some(s=>s.id===p&&s.open));
   set("rmTo",`<button type="button" data-to="" class="${pick.length?"":"on"}" aria-pressed="${!pick.length}">Everyone</button>`+S.seats.filter(s=>s.open).map(s=>`<button type="button" data-to="${s.id}" class="${pick.includes(s.id)?"on":""}" aria-pressed="${pick.includes(s.id)}">Only ${esc(s.name.replace(/ \(.*/,""))}</button>`).join("")+(pick.length?`<small style="align-self:center">Private: the others won't see this.</small>`:""));
-  paintSubject(); showTab();
+  paintSubject(); showTab(); if(room==="guest"&&window.lounge) lounge.seats(S);
   set("rmCol",S.columns.filter(c=>!(learns()&&c.id==="learned")).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""));
   set("rmBoard",S.columns.map(c=>{ const l=S.cards.filter(x=>x.col===c.id); return `<div class="rm-col"><h4>${esc(c.name)} (${l.length})</h4>${l.map(cardHTML).join("")||"<small>Empty</small>"}</div>`; }).join(""));
   set("rmFoot",`<div class="card"><div class="rm-line"><span>Answers used today</span><b>${S.used} of ${S.max}</b></div>

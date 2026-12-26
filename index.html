@@ -551,6 +551,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
       <p class="note" id="brainStatus">Checking https://api.caeliasystems.com …</p>
     </div>
     <div class="acard" id="myRooms" style="margin-bottom:12px" hidden></div>
+    <div class="acard" id="myInvites" style="margin-bottom:12px" hidden></div>
     <div class="acard" style="margin-bottom:12px">
       <div class="rowflex"><h4 style="margin:0">🛰 Caelia Status</h4><span class="note" id="csTime" style="margin:0 0 0 auto"></span><button class="btn sm" id="csRefresh">↻ Refresh</button></div>
       <div id="csBody"><p class="note">Loading…</p></div>
@@ -1208,7 +1209,7 @@ $("#bellBtn").onclick=()=>{ modal(`<h3>🔔 Notifications</h3>${state.activity.s
 function pushNeural(k,t){ state.neural.unshift({k,t,time:"just now"}); state.neural=state.neural.slice(0,8); save(); renderNeural(); }
 
 /* ================= HIDDEN ADMIN ================= */
-function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); logActivity("△","Hidden admin opened"); paintRooms(); paintCaelia(); paintTutors();
+function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); logActivity("△","Hidden admin opened"); paintRooms(); if(BrainAPI.pass) openInvites($("#myInvites")); paintCaelia(); paintTutors();
   const until=$("#signedInUntil"); if(until) until.textContent=BrainAPI.pass&&BrainAPI.pass.expiresAt?"● Signed in on this device until "+new Date(BrainAPI.pass.expiresAt).toLocaleDateString():"";
   setTimeout(async()=>{ const st=$("#brainStatus"); const r=await BrainAPI.health();
     if(st) st.textContent=!r.ok?"○ Backend not reachable yet — local Motherboard mode remains available."

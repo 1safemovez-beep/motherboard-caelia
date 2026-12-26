@@ -64,7 +64,7 @@ function open_(B,r){
   room=r; S=null; sig={}; $id("drawer").classList.add("wide");
   if(!BrainAPI.pass) return signIn(B);
   B.innerHTML=`<div class="rm"><div class="rm-tabs" role="tablist"><button type="button" role="tab" data-tab="talk">Talk</button><button type="button" role="tab" data-tab="board">Board</button><button type="button" role="tab" data-tab="people">People</button></div><p id="rmNote" role="status"></p>
-    <div data-pane="people"><div id="rmSeats" class="rm-seats"></div><div id="rmGuest" style="margin-top:12px"></div></div><div id="rmWait"></div>
+    <div data-pane="people"><div id="rmSeats" class="rm-seats"></div></div><div id="rmWait"></div>
     <div data-pane="talk"><div id="rmSub"></div><div class="card"><div id="rmTo" class="rm-to"></div>
       <div class="rm-say"><textarea class="tinput" id="rmText" rows="2" maxlength="4000" placeholder="Say it once. Everyone hears you." aria-label="Message"></textarea>
       <button class="btn ghost mic" id="rmMic" type="button">🎤 Speak</button><button class="btn ghost" id="rmCancel" type="button" hidden>Cancel</button><button class="btn" id="rmSend" type="button">Send</button></div>
@@ -79,12 +79,6 @@ function open_(B,r){
   $id("rmSend").onclick=send; $id("rmMic").onclick=()=>mic.tap(); $id("rmCancel").onclick=()=>mic.cancel();
   $id("rmAdd").onclick=async()=>{ const t=$id("rmCard").value.trim(); if(!t) return tell("Write something on the card first.");
     if(await post("/cards",{title:t,detail:$id("rmDetail").value.trim(),col:$id("rmCol").value})){ $id("rmCard").value=""; $id("rmDetail").value=""; tell("Card added."); } };
-  if(r==="guest") $id("rmGuest").innerHTML=`<div class="card"><h4>Invite a guest</h4><p style="margin-bottom:8px"><small>They see the subject you set and what is said to them in this room. Not your board, workbook or any other room. Caelia comes in here without her memory, core or tools.</small></p>
-    <div class="rowflex" style="flex-wrap:wrap"><input class="tinput" id="rmGName" maxlength="40" placeholder="Name" aria-label="Guest name" style="flex:1 1 160px;width:auto"><select class="tinput" id="rmGKind" aria-label="Kind of guest" style="width:auto"><option value="person">Person</option><option value="company">Company</option><option value="AI">AI</option></select><input class="tinput" id="rmGRole" maxlength="80" placeholder="Role, like Chief of Staff" aria-label="Guest's role"><button class="btn" id="rmInvite" type="button">Make invitation</button></div><div id="rmKey"></div></div>`;
-  if(r==="guest") $id("rmInvite").onclick=async()=>{ const name=$id("rmGName").value.trim(), kind=$id("rmGKind").value; if(!name) return tell("Give the guest a name."); if(!$id("rmGRole").value.trim()) return tell("Give the guest a role, like Chief of Staff. It goes on their name tag."); const d=await post("/invite",{name,kind,role:$id("rmGRole").value.trim()}); if(!d) return;
-    $id("rmGName").value=""; $id("rmGRole").value=""; const link=BrainAPI.endpoint.replace(/\/api\/?$/,"")+"/guest#"+d.key, give=kind==="AI"?d.key:link;
-    $id("rmKey").innerHTML=`<p style="margin-top:10px"><b>${esc(d.name)}'s ${kind==="AI"?"key":"link"}</b>, shown only this once. Send it to them yourself. Anyone who has it can come in as ${esc(d.name)}.</p><input class="tinput" id="rmGive" readonly aria-label="Invitation"><button class="btn sm ghost" id="rmCopy" type="button" style="margin-top:8px">Copy</button>`;
-    $id("rmGive").value=give; $id("rmCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(give); $id("rmCopy").textContent="Copied"; }catch(e){ $id("rmGive").select(); } }; };
   mic.paint(); setTimeout(load,0); // the panel is marked open just after this runs
 }
 function tell(t){ note=t||""; const e=$id("rmNote"); if(e) e.textContent=note; }
@@ -121,7 +115,7 @@ function cardHTML(c){
   return `<details class="rm-card" data-card="${esc(k)}" ${opened.has(k)?"open":""}><summary><b>#${c.n}</b> ${esc(c.title)}${wait?"<br><small>Waiting for you, at the top</small>":""}${c.problem?`<br><small style="color:var(--warn)">Stopped: ${esc(c.problem)}</small>`:""}${c.busy?"<br><small>Working on it now…</small>":""}</summary>${body}<div class="acts">${acts}${move}</div></details>`;
 }
 function paint(first){
-  set("rmSeats",S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b>${s.guest?`<small>${s.role?"guest/"+esc(s.role):"Needs a role for the name tag"} · ${ago(s.lastSeen)}</small>`:""}<span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-gone="${esc(s.id)}">${sure===s.id?"Tap again: key stops for good":"Remove"}</button> <button type="button" data-role="${esc(s.id)}">${s.role?"Change role":"Add role"}</button>`:""}</div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">${room==="guest"?"host/owner. ":""}You hold the doors</span></div>`);
+  set("rmSeats",room==="guest"?here():S.seats.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b><span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.why?": "+esc(s.why):""}</span><button type="button" data-door="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button></div>`).join("")+`<div class="rm-seat"><b>Alicia</b><span class="st">You hold the doors</span></div>`);
   set("rmWait",(S.cards.some(c=>c.claim)||S.secretary.length)?`<div class="card" style="border-color:var(--pink)"><h4>Waiting for you</h4>`+
     S.cards.filter(c=>c.claim).map(c=>`<div class="rm-card"><b>#${c.n} ${esc(c.title)}</b><p>${learns()?"She says she learned: ":"Suggested solution: "}${esc(c.claim.solution||c.claim.bullet)}</p><small>Checked by: ${esc(c.claim.checkedBy)}. AI can be wrong.</small>
       <div class="acts">${btn("yes",c.id,learns()?"Yes, she learned it":"Yes, solved","")}${btn("no",c.id,"No")}${btn("notyet",c.id,"Not yet, keep working")}</div></div>`).join("")+
@@ -179,15 +173,53 @@ document.addEventListener("click",async e=>{
   if(d.sub==="save"){ const title=$id("rmSubT").value.trim(); if(!title) return tell("Give the subject a name."); if(await post("/subject",{title,detail:$id("rmSubD").value.trim()})){ editing=false; tell("Everyone in the room can see the subject now."); paintSubject(); } return; }
   if(d.sub==="close"){ if(await post("/subject",{title:""})) tell("Subject closed."); return; }
   if(d.through){ return void post("/through",d.through==="stop"?{stop:true}:{rounds:+d.through}); }
-  if(d.role){ const s=S.seats.find(x=>x.id===d.role); const v=prompt("What is "+s.name+"'s role? Everyone in the room will see it.",s.role||""); if(v!==null&&!v.trim()) return tell("A guest needs a role for their name tag."); if(v!==null) await post("/introduce",{seat:s.id,role:v.trim()}); return; }
   if(d.door!==undefined) return void post("/door",{seat:d.door,open:!!d.open});
-  if(d.gone){ if(sure!==d.gone){ sure=d.gone; paint(); setTimeout(()=>{ if(sure===d.gone){ sure=""; if(live()&&S) paint(); } },5000); return; } sure=""; return void post("/uninvite",{seat:d.gone}); }
   if(d.away!==undefined) return void post("/away",{on:!!d.away});
   if(d.retry) return void post("/retry",{id:d.retry,seat:d.seat});
   if(d.to!==undefined){ pick=!d.to?[]:pick.includes(d.to)?pick.filter(x=>x!==d.to):pick.concat(d.to); return paint(); }
   if(d.book){ if(d.book==="see"&&bookOpen){ bookOpen=false; return paintBook(); } const r=await api("/workbook"); if(!r.ok) return tell(err(r)); bookText=r.text;
     if(d.book==="see"){ bookOpen=true; paintBook(); } else { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([r.text],{type:"text/plain"})); a.download=S.book.replace(/ /g,"-")+".txt"; a.click(); } }
 });
+
+/* Guest Room, People: only who is in the room now. */
+const here=()=>[["Alicia","host/owner",""]].concat(S.seats.filter(s=>s.open&&!/Not connected|not here yet/.test(s.status)).map(s=>[s.name.replace(/ \(.*/,""),s.guest?"guest/"+(s.role||s.guest):s.id==="caelia"?"Guest Room only":"tutor",s.guest?ago(s.lastSeen):s.status+(s.why?": "+s.why:"")])).map(([n,t,x])=>`<div class="rm-seat"><b>${esc(n)}</b><small>${esc(t)}</small><span class="st">${esc(x)}</span></div>`).join("");
+
+/* Guest invites & keys, in Hidden Admin. Every tap goes through Alicia's sign-in; the backend refuses anyone else. */
+const inv=(()=>{
+  let box=null, L=[], t=null, sureId="", working=false;
+  const q=(p,b)=>BrainAPI.request("/rooms/guest"+p,b,b===undefined?"GET":"POST");
+  const say=(x)=>{ const e=$id("ivNote"); if(e) e.textContent=x||""; };
+  const EMPTY="<p><small>Each invitation you make puts its new key here.</small></p>";
+  const shown=()=>box&&!box.hidden&&BrainAPI.pass&&$id("admin").classList.contains("open");
+  const forget=()=>{ const k=$id("ivKey"); if(k) k.innerHTML=EMPTY; };
+  function list(){ const e=$id("ivList"); if(!e) return;
+    const h=L.map(s=>`<div class="rm-seat ${s.open?"":"out"}"><b>${esc(s.name)}</b><small>${s.guest?(s.role?"guest/"+esc(s.role):"Needs a role for the name tag"):s.id==="caelia"?"Guest Room only":"tutor"}</small><span class="st ${/Failed|Not/.test(s.status)?"bad":""}">${esc(s.status)}${s.guest?" · "+(!s.lastSeen?(s.open?"key not used yet":"never came in"):s.open?ago(s.lastSeen):"last seen "+when(s.lastSeen)):""}</span><button type="button" data-ivdoor="${esc(s.id)}" data-open="${s.open?"":"1"}">${s.open?"Send out":"Let in"}</button>${s.guest?` <button type="button" data-ivrole="${esc(s.id)}">${s.role?"Change role":"Add role"}</button> <button type="button" data-ivgone="${esc(s.id)}">${sureId===s.id?"Tap again: key stops for good":"Remove & revoke key"}</button>`:""}</div>`).join("");
+    if(e.dataset.h!==h){ e.dataset.h=h; e.innerHTML=h; } }
+  async function load(){ clearTimeout(t); if(!shown()) return; const pass=BrainAPI.pass, r=await q(""); if(BrainAPI.pass!==pass||!shown()) return;
+    if(r.ok){ L=r.seats; list(); } else if(/UNAUTHORIZED/i.test(r.note||"")){ BrainAPI.logout(); return toast("Please sign in again"); } else say(err(r)); t=setTimeout(load,10000); }
+  async function go(path,body,done){ if(working) return null; working=true; const r=await q(path,body); working=false; say(r.ok?done||"":err(r)); if(r.ok) await load(); return r.ok?r:null; }
+  async function make(){ const name=$id("ivName").value.trim(), kind=$id("ivKind").value, role=$id("ivRole").value.trim();
+    if(!name) return say("Give the guest a name."); if(!role) return say("Give the guest a role, like Chief of Staff. It goes on their name tag.");
+    const pass=BrainAPI.pass, d=await go("/invite",{name,kind,role}); if(!d||BrainAPI.pass!==pass||!$id("ivKey")) return;
+    $id("ivName").value=""; $id("ivRole").value=""; const ai=kind==="AI", link=BrainAPI.endpoint.replace(/\/api\/?$/,"")+"/guest#"+d.key;
+    const row=(id,label,v)=>`<label style="display:block;margin-top:8px"><b>${label}</b><input class="tinput" id="${id}" readonly value="${esc(v)}" style="width:100%;box-sizing:border-box;margin-top:4px"></label><button class="btn sm" type="button" data-ivcopy="${id}" style="margin-top:6px">Copy ${label.toLowerCase()}</button>`;
+    $id("ivKey").innerHTML=`<p><b>For ${esc(d.name)} — guest/${esc(role)}</b></p>`+row("ivGive","Key",d.key)+(ai?"":row("ivLink","Link",link)+`<p><small>The link already has the key in it. It is the easy way in for a person.</small></p>`)+`<p>Copy it now. It is shown only this once, and it is gone when you close Hidden Admin. Anyone holding it comes in as ${esc(d.name)}.</p><button class="btn ghost" id="ivDone" type="button">I saved it</button>`;
+    $id("ivDone").onclick=forget;
+    $id("ivKey").scrollIntoView({block:"nearest"}); }
+  return { open(el){ box=el; box.hidden=false; if(!$id("ivList")){ L=[];
+      box.innerHTML=`<h4>Guest invites &amp; keys</h4><div class="rm"><p><small>One key for each bot or guest. A key opens only the Guest Room.</small></p><div style="display:grid;gap:8px"><input class="tinput" id="ivName" maxlength="40" placeholder="Name" aria-label="Guest name"><select class="tinput" id="ivKind" aria-label="Kind of guest"><option value="person">Person</option><option value="company">Company</option><option value="AI">AI</option></select><input class="tinput" id="ivRole" maxlength="80" placeholder="Role for the name tag, like Chief of Staff" aria-label="Guest's role"><button class="btn" id="ivMake" type="button">Make invitation</button></div><p id="ivNote" role="status"></p><div class="card rm-sub"><h4>🔑 Key box</h4><div id="ivKey">${EMPTY}</div></div><h4 style="margin:0">Every seat</h4><div id="ivList" class="rm-seats"></div></div>`;
+      $id("ivMake").onclick=make;
+      $id("ivKey").onclick=async e=>{ const b=e.target.closest("[data-ivcopy]"); if(!b) return; const f=$id(b.dataset.ivcopy); try{ await navigator.clipboard.writeText(f.value); b.textContent="Copied"; }catch(x){ f.select(); say("Press and hold it to copy."); } };
+      $id("ivList").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset, s=L.find(x=>x.id===(d.ivdoor||d.ivrole||d.ivgone)); if(!s) return;
+        if(d.ivdoor) return void go("/door",{seat:s.id,open:!!d.open},s.name+(d.open?" can come in.":" is out of the room."));
+        if(d.ivrole){ const v=prompt("What is "+s.name+"'s role? Everyone in the room will see it.",s.role||""); if(v===null) return; if(!v.trim()) return say("A guest needs a role for their name tag."); return void go("/introduce",{seat:s.id,role:v.trim()},"Name tag changed."); }
+        if(sureId!==s.id){ sureId=s.id; list(); setTimeout(()=>{ if(sureId===s.id){ sureId=""; list(); } },5000); return; }
+        sureId=""; await go("/uninvite",{seat:s.id},s.name+" is removed and that key no longer works."); }; }
+      load(); },
+    close(){ clearTimeout(t); forget(); }, forget(){ clearTimeout(t); L=[]; sureId=""; if(box){ box.innerHTML=""; box.hidden=true; } } };
+})();
+window.openInvites=inv.open;
+new MutationObserver(()=>{ if(!$id("admin").classList.contains("open")) inv.close(); }).observe($id("admin"),{attributes:true,attributeFilter:["class"]}); // a key never stays on the page
 
 /* The mic: keeps listening through pauses and never sends by itself. Same behaviour as Caelia's avatar page. */
 const mic=(()=>{
@@ -221,6 +253,6 @@ const mic=(()=>{
 })();
 window.openRoom=open_; window.vGuest=(B)=>open_(B,"guest");
 // Signing out leaves nothing from any room behind on the page.
-window.forgetRooms=()=>{ leaveRoom(); room=null; S=null; draft={}; sig={}; bookText=""; note=""; bookOpen=false; pick=[]; opened.clear(); put.clear(); };
+window.forgetRooms=()=>{ leaveRoom(); inv.forget(); room=null; S=null; draft={}; sig={}; bookText=""; note=""; bookOpen=false; pick=[]; opened.clear(); put.clear(); };
 window.leaveRoom=()=>{ clearTimeout(timer); mic.off(); $id("drawer").classList.remove("wide"); };
 })();

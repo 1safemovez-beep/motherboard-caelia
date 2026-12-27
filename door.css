@@ -100,3 +100,10 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
 /* hidden mini-brain: tiny, quiet, no label */
 #miniBrain{display:block;margin:10px 0 0 auto;background:none;border:none;color:var(--dim);opacity:.38;padding:6px;border-radius:8px;cursor:pointer}
 #miniBrain:hover,#miniBrain:focus-visible{opacity:.9;color:var(--cyan)}
+
+/* her action buttons, now in the sidebar */
+#sidebar #caeliaBtns{display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;justify-content:flex-start;padding:10px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+#sidebar .sidecmd{width:100%;background:none;box-shadow:none;border:none;border-radius:11px;color:var(--dim);font-weight:500;font-size:inherit;padding:9px 12px;text-align:left;display:flex;align-items:center;gap:11px}
+#sidebar .sidecmd:hover{background:rgba(56,225,255,.08);color:var(--cyan);transform:none;filter:none}
+#sidebar .sidecmd svg{width:20px;height:20px;flex:none}
+@media(max-width:860px){#sidebar .sidecmd{justify-content:center;padding:10px 0}#sidebar .sidecmd .lbl{display:none}}

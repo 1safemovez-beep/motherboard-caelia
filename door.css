@@ -20,25 +20,29 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
   #sideBanner .bn-tap{font-size:9px;padding:2px 7px}
 }
 
-/* ---------- the door ---------- */
-#doorPanel{position:relative;display:flex;flex-direction:column;align-items:center;padding:34px 12px 14px;overflow:hidden}
-#doorBtn{position:relative;background:none;border:none;padding:0;cursor:pointer;width:120px;height:150px;perspective:600px}
-#doorBtn:focus-visible{outline:2px solid var(--cyan);outline-offset:6px;border-radius:10px}
-#doorFrame{position:absolute;inset:8px 14px 0;border:5px solid #6a4a2a;border-bottom:none;border-radius:42px 42px 0 0;background:#04061a;
-  box-shadow:0 0 22px rgba(176,107,255,.45),inset 0 0 18px rgba(56,225,255,.35);overflow:hidden}
-#doorLeaf{position:absolute;inset:0;transform-origin:left center;transition:transform .9s cubic-bezier(.5,.1,.2,1);
-  background:linear-gradient(90deg,#8a5a2e,#a9743c 50%,#8a5a2e);border-radius:34px 34px 0 0;display:block}
-.dpanel{position:absolute;left:14px;right:14px;border:2px solid rgba(60,30,10,.55);border-radius:10px;box-shadow:inset 0 0 8px rgba(0,0,0,.35)}
-.dpanel:nth-child(1){top:16px;height:44px;border-radius:24px 24px 6px 6px}
-.dpanel:nth-child(2){top:70px;height:56px}
-#doorKnob{position:absolute;right:10px;top:82px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a62a);box-shadow:0 0 6px rgba(255,220,100,.8)}
+/* ---------- the door: white, sleek, with the light-and-water woman ---------- */
+#doorPanel{position:relative;display:flex;flex-direction:column;align-items:center;padding:40px 12px 16px;overflow:hidden}
+#doorBtn{position:relative;background:none;border:none;padding:0;cursor:pointer;width:168px;height:262px;perspective:900px;-webkit-tap-highlight-color:transparent}
+#doorBtn:focus-visible{outline:2px solid var(--cyan);outline-offset:8px;border-radius:14px}
+#doorFrame{position:absolute;inset:6px 6px 0;border-radius:84px 84px 0 0;background:radial-gradient(ellipse at 50% 80%,rgba(56,225,255,.35),#070b2a 70%);
+  box-shadow:0 0 0 3px #e9ecff,0 0 26px rgba(176,107,255,.55),0 0 60px rgba(56,225,255,.25);overflow:hidden}
+#doorLeaf{position:absolute;inset:0;transform-origin:left center;transition:transform .9s cubic-bezier(.5,.1,.2,1);display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(165deg,#ffffff 0%,#f6f8ff 55%,#eceffd 100%);border-radius:84px 84px 0 0;padding:16px 14px 0;box-shadow:inset 0 0 0 1px rgba(150,160,230,.35)}
+.dart{display:block;width:100%;height:126px;border-radius:66px 66px 10px 10px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(150,110,255,.55),0 6px 18px rgba(80,90,200,.35)}
+.dart img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;pointer-events:none}
+.dword{display:block;margin-top:14px;text-align:center;font-weight:800;font-size:17px;line-height:1.18;letter-spacing:5px;
+  background:linear-gradient(90deg,#7a3cff,#2f7bff 55%,#12b7e8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.dline{display:block;width:60%;height:1px;margin:10px 0 7px;background:linear-gradient(90deg,transparent,#8f6bff,#2f9bff,transparent)}
+.dsub{display:block;font-size:9.5px;letter-spacing:5px;font-weight:600;color:#6f6bd8;text-indent:5px}
+#doorKnob{position:absolute;right:9px;top:50%;width:5px;height:46px;margin-top:-12px;border-radius:4px;background:linear-gradient(180deg,#9be9ff,#b79bff);box-shadow:0 0 8px rgba(120,170,255,.8)}
 #doorPanel.open #doorLeaf{transform:rotateY(-78deg)}
 /* bots peeking out from behind the frame */
 .peek{position:absolute;width:34px;height:34px;display:block;filter:drop-shadow(0 0 8px rgba(56,225,255,.7))}
 .peek svg,.rb svg{width:100%;height:100%;display:block}
-.peek.p1{left:-6px;top:30px;transform:rotate(-24deg);animation:peekL 3.4s ease-in-out infinite}
-.peek.p2{right:-6px;top:56px;transform:rotate(22deg) scaleX(-1);animation:peekR 4.1s ease-in-out infinite .6s}
-.peek.p3{left:50%;top:-14px;margin-left:-17px;animation:peekT 3.8s ease-in-out infinite 1.1s}
+.peek.p1{left:-14px;top:70px;transform:rotate(-24deg);animation:peekL 3.4s ease-in-out infinite}
+.peek.p2{right:-14px;top:118px;transform:rotate(22deg) scaleX(-1);animation:peekR 4.1s ease-in-out infinite .6s}
+.peek.p3{left:50%;top:-24px;margin-left:-17px;animation:peekT 3.8s ease-in-out infinite 1.1s}
 @keyframes peekL{0%,100%{translate:-6px 0}50%{translate:6px 0}}
 @keyframes peekR{0%,100%{translate:6px 0}50%{translate:-6px 0}}
 @keyframes peekT{0%,100%{translate:0 6px}50%{translate:0 -2px}}

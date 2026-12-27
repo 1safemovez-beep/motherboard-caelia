@@ -817,13 +817,13 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 /* ================= ORBS (sun rays) ================= */
 const ORBS=[
   {v:"memory",t:"Memory",a:-90,ic:'<path d="M12 4a3 3 0 0 1 3 3c2.5 0 4 2 4 4.5S17 20 12 20s-7-3.5-7-8.5S7 7 9.5 7A3 3 0 0 1 12 4z"/>'},
-  {v:"tasks",t:"Tasks",a:-14,ic:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
-  {v:"apps",t:"Apps",a:24,ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
-  {v:"agents",t:"Agents",a:62,ic:'<rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/>'},
-  {v:"automations",t:"Automations",a:100,ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
-  {v:"plugins",t:"Plugins",a:138,ic:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>'},
-  {v:"skills",t:"Skills",a:176,ic:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'},
-  {v:"files",t:"Files",a:214,ic:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'}
+  {v:"tasks",t:"Tasks",a:-45,ic:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
+  {v:"apps",t:"Apps",a:0,ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
+  {v:"agents",t:"Agents",a:45,ic:'<rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/>'},
+  {v:"automations",t:"Automations",a:90,ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
+  {v:"plugins",t:"Plugins",a:135,ic:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>'},
+  {v:"skills",t:"Skills",a:180,ic:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'},
+  {v:"files",t:"Files",a:225,ic:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'}
 ];
 function buildOrbs(){
   const stage=$("#sunStage"), R=168;

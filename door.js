@@ -24,6 +24,21 @@
   function nudgeDoor(){ panel.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); openDoor(); }
   window.openRoomsDoor=nudgeDoor;
 
+  /* ---- 2b. Hidden mini-brain: created only while signed in, inside the admin panel, unmarked ---- */
+  var PRIVATE_DOOR="https://caeliasystems-brain-production.up.railway.app/private-door";
+  function dropMini(){ var m=document.getElementById("miniBrain"); if(m) m.remove(); }
+  function addMini(){
+    dropMini();
+    if(typeof BrainAPI==="undefined"||!BrainAPI.pass) return;
+    var card=document.getElementById("brainStatus"); card=card&&card.parentNode; if(!card) return;
+    var b=document.createElement("button"); b.id="miniBrain"; b.type="button"; b.setAttribute("aria-label","\u00b7");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a3 3 0 0 1 3 3c2.5 0 4 2 4 4.5S17 20 12 20s-7-3.5-7-8.5S7 7 9.5 7A3 3 0 0 1 12 4z"/><path d="M12 4v16"/></svg>';
+    b.addEventListener("click",function(){ window.open(PRIVATE_DOOR,"_blank","noopener,noreferrer"); });
+    card.appendChild(b);
+  }
+  if(typeof openAdmin==="function"){ var _oa=openAdmin; window.openAdmin=function(){ var r=_oa.apply(this,arguments); addMini(); return r; }; }
+  document.addEventListener("click",function(e){ if(e.target.id==="adminLock"||e.target.id==="adminClose") dropMini(); },true);
+
   /* ---- 3. Visitors see nothing private ---- */
   function paintOwnerOnly(){
     var me=!!(typeof BrainAPI!=="undefined"&&BrainAPI.pass);

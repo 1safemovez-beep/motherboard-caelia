@@ -83,7 +83,7 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
 
 /* ---------- phone size ---------- */
 @media(max-width:560px){
-  #sunStage{zoom:.74;margin-bottom:-24px}
+  #sunStage{zoom:.7;margin-bottom:-24px}
   header{gap:8px;padding:0 10px}
   .brand{min-width:0}.brand>div{display:none}
   .searchbar{min-width:0;flex:1;max-width:none;margin:0;padding:5px 6px 5px 12px}.searchbar input{min-width:0;width:100%}.icobtn{width:32px;height:32px}.searchbar>svg{display:none}
@@ -92,3 +92,7 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
   #dockReply{max-height:64px;font-size:13px}
   .dockbtn{padding:10px 8px}
 }
+
+/* hidden mini-brain: tiny, quiet, no label */
+#miniBrain{display:block;margin:10px 0 0 auto;background:none;border:none;color:var(--dim);opacity:.38;padding:6px;border-radius:8px;cursor:pointer}
+#miniBrain:hover,#miniBrain:focus-visible{opacity:.9;color:var(--cyan)}

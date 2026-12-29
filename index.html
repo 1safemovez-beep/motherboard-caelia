@@ -95,7 +95,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 
 /* ---------- main ---------- */
 #main{grid-area:main;overflow-y:auto;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px}
-#main>#welcome,#main>#dashgrid,#main>#counters,#main>#sysrow{flex:none}
+#main>#welcome,#main>#dashgrid,#main>#sysrow{flex:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
   box-shadow:inset 0 0 24px rgba(40,80,200,.08),0 4px 18px rgba(0,0,10,.4);position:relative}
 .panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -120,13 +120,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 /* ---------- main grid ---------- */
 #dashgrid{display:grid;grid-template-columns:250px minmax(0,1fr) 288px;gap:12px;align-items:start}
 
-/* quick actions */
-.qalist{list-style:none;padding:2px 10px 12px;display:flex;flex-direction:column;gap:7px}
-.qalist button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
-  background:rgba(24,34,80,.65);border:1px solid rgba(90,140,255,.22);color:var(--txt);font-size:12.8px;transition:.18s}
-.qalist button svg{width:16px;height:16px;color:var(--cyan);flex:none}
-.qalist button .chev{margin-left:auto;color:var(--faint)}
-.qalist button:hover{border-color:var(--cyan);box-shadow:var(--glow-c);transform:translateX(2px)}
 
 /* engines */
 .engcard{margin:4px 12px 12px;padding:11px 13px;border-radius:12px;border:1px solid var(--line2);cursor:pointer;
@@ -177,7 +170,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 #crystalBtn{background:none;border:none;padding:2px;cursor:pointer;z-index:4;transition:.25s}
 #crystalBtn:hover{transform:scale(1.14) rotate(2deg)}
 #crystalBtn svg{width:74px;height:62px;filter:drop-shadow(0 0 14px rgba(56,225,255,.85))}
-#crystalHint{font-size:10px;color:var(--faint);letter-spacing:1.5px;margin-top:1px}
 /* caelia function buttons (from original dashboard) */
 #caeliaBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 6px 12px}
 .cbtn{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#06122e;border:none;
@@ -209,21 +201,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 .pinrow .cnt{margin-left:auto;color:var(--faint);font-size:11px}
 .pinrow .dots{color:var(--faint);background:none;border:none;font-size:14px;letter-spacing:2px}
 
-/* ---------- bottom counters ---------- */
-#counters{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .count{padding:13px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.2s;overflow:hidden}
-.count:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:var(--glow-c)}
-.count .ch{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#dce6ff}
-.count .ch svg{width:17px;height:17px;color:var(--cyan)}
-.count .big{font-size:23px;font-weight:800;display:flex;align-items:center;gap:8px}
-.count .big .arr{margin-left:auto;color:var(--cyan);font-size:16px}
-.count small{color:var(--dim);font-size:10.5px}
-.count.c1{background:linear-gradient(135deg,rgba(20,60,120,.85),rgba(15,35,90,.7))}
-.count.c2{background:linear-gradient(135deg,rgba(70,25,120,.85),rgba(45,20,90,.7))}
-.count.c3{background:linear-gradient(135deg,rgba(15,50,110,.85),rgba(20,30,80,.7))}
-.count.c4{background:linear-gradient(135deg,rgba(15,70,95,.85),rgba(15,40,80,.7))}
-.count.c5{background:linear-gradient(135deg,rgba(80,30,130,.85),rgba(50,20,95,.7))}
-.count.c6{background:linear-gradient(135deg,rgba(20,80,110,.85),rgba(25,45,95,.7))}
 
 /* ---------- system + storage ---------- */
 #sysrow{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
@@ -233,11 +211,18 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 .sysbox .v{font-size:21px;font-weight:800;margin:3px 0}
 .sysbox .d{font-size:10.5px;color:var(--ok)}
 .sysbox svg.spark{width:100%;height:30px;margin-top:4px}
-#storageBarWrap{padding:4px 16px 8px}
-#storageTrack{height:14px;border-radius:999px;background:rgba(10,18,50,.9);border:1px solid var(--line);overflow:hidden}
-#storageFill{height:100%;width:68%;border-radius:999px;
-  background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));box-shadow:0 0 14px rgba(56,225,255,.7)}
-#storageMeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);padding:8px 16px 13px}
+.sysnote{font-size:12px;color:var(--dim);margin:0;padding:6px 2px}
+.sparkbox{position:relative;margin-top:6px}.sparkbox svg.spark{display:block;margin:0;height:34px}
+.sparkbox svg.spark{animation:sparkin 1.4s ease-out both}
+#beatBox .sparkbox svg.spark{animation:none}
+.sysbox .v .d{display:block;font-weight:500;line-height:1.4}
+.sparkbox i{position:absolute;width:7px;height:7px;border-radius:50%;margin:-3.5px 0 0 -3.5px;animation:sparkdot 1.6s ease-in-out infinite}
+@keyframes sparkin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes sparkdot{50%{transform:scale(1.7);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.sparkbox svg.spark,.sparkbox i{animation:none}}
+@media(max-width:860px){#main>#sysrow{grid-template-columns:minmax(0,1fr)}.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbbar{display:flex;gap:2px;height:14px;border-radius:999px;overflow:hidden;background:rgba(10,18,50,.9)}
+.dbbar i{display:block;height:100%;min-width:3px;transition:width .8s}
 .legend{display:flex;gap:12px;flex-wrap:wrap;padding:0 16px 14px;font-size:10.5px;color:var(--dim)}
 .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
 
@@ -355,9 +340,10 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 #toast.show{transform:translateX(-50%)}
 .backendTag{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--cyan);border:1px solid var(--purple);
   border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle}
-@media(max-width:1180px){#dashgrid{grid-template-columns:220px 1fr}#rightCol{display:none}#counters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1180px){#dashgrid{grid-template-columns:220px 1fr}#rightCol{display:none}}
 @media(max-width:860px){#app{grid-template-columns:64px 1fr}#sidebar .navitem span{display:none}#dashgrid{grid-template-columns:1fr}.admingrid{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="door.css">
 </head>
 <body>
 <div id="frame"><div id="app">
@@ -392,22 +378,17 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
   <div class="ownerchip"><div class="av">A</div><div><b>Alicia</b><span>Owner</span></div></div>
 </header>
 
+<!-- ================= SIDEBAR BANNER (covers the sidebar until tapped) ================= -->
+<button id="sideBanner" type="button" aria-label="Tap to open the menu"><span class="bn-mark">△</span><span class="bn-text">CAELIA<br>SYSTEMS</span><span class="bn-tap">tap</span></button>
+
 <!-- ================= SIDEBAR ================= -->
 <aside id="sidebar">
   <button class="navitem active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></button>
-  <button class="navitem" data-view="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><span>Chat</span></button>
-  <button class="navitem" data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg><span>Guest Room</span></button>
-  <button class="navitem" data-view="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg><span>Tasks</span></button>
-  <button class="navitem" data-view="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Apps</span></button>
-  <button class="navitem" data-view="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/><path d="M12 8V4M8 4h8"/></svg><span>Agents</span></button>
-  <button class="navitem" data-view="skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg><span>Skills</span></button>
-  <button class="navitem" data-view="plugins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg><span>Plugins</span></button>
-  <button class="navitem" data-view="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Files</span></button>
   <button class="navitem" data-view="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Notes</span></button>
-  <button class="navitem" data-view="memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4a3 3 0 0 1 3 3c2.5 0 4 2 4 4.5S17 20 12 20s-7-3.5-7-8.5S7 7 9.5 7A3 3 0 0 1 12 4z"/><path d="M12 4v16"/></svg><span>Memory</span></button>
-  <button class="navitem" data-view="automations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg><span>Automations</span></button>
+  <button class="navitem" data-act="runeval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Run Evaluation</span></button>
+  <button class="navitem" data-act="buildapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11L4 6.5M12 11l8-4.5M12 11v9"/></svg><span>Build an App</span></button>
+  <button class="navitem" data-act="newauto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Start Automation</span></button>
   <button class="navitem" data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button>
-  <button class="navitem" data-view="engines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11L4 6.5M12 11l8-4.5M12 11v9"/></svg><span>Engines</span></button>
   <button class="navitem" data-view="marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12zM6 6L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg><span>Marketplace</span></button>
   <button class="navitem" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></button>
   <div id="presenceCard" title="Caelia presence">
@@ -429,20 +410,19 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
   </section>
 
   <div id="dashgrid">
-    <!-- LEFT: quick actions + engines -->
+    <!-- LEFT: the door, then engines -->
     <div style="display:flex;flex-direction:column;gap:12px">
-      <section class="panel">
-        <div class="ptitle">⚡ Quick Actions <button class="plus" data-act="quickadd" title="Add action">+</button></div>
-        <ul class="qalist">
-          <li><button data-view="guest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h10v17M3 21h18M15 6h4v15"/><circle cx="12" cy="12.5" r="1"/></svg>Guest Room<span class="chev">›</span></button></li>
-          <li><button data-act="newchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>New Chat<span class="chev">›</span></button></li>
-          <li><button data-act="newtask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>Create a Task<span class="chev">›</span></button></li>
-          <li><button data-act="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload a File<span class="chev">›</span></button></li>
-          <li><button data-act="newnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Create a Note<span class="chev">›</span></button></li>
-          <li><button data-act="runeval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Run Evaluation<span class="chev">›</span></button></li>
-          <li><button data-act="buildapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Build an App<span class="chev">›</span></button></li>
-          <li><button data-act="newauto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Start Automation<span class="chev">›</span></button></li>
-        </ul>
+      <section class="panel" id="doorPanel" aria-label="Rooms">
+        <button id="doorBtn" type="button" aria-label="Open the door to the chat room and the guest room" aria-expanded="false">
+          <span id="doorFrame"><span id="doorLeaf"><span class="dart"><img src="assets/door-art.jpg" alt="" draggable="false"></span><span class="dword">CAELIA<br>SYSTEMS</span><span class="dline"></span><span class="dsub">ENTER</span><span id="doorKnob"></span></span></span>
+          <span class="peek p1"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="peek p2"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="peek p3"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span>
+        </button>
+        <div id="doorInside" hidden>
+          <div id="doorBots"><span class="rb"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="rb"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="rb"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="rb"><svg viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="9" stroke="#38e1ff" stroke-width="2"/><circle cx="20" cy="3" r="2.4" fill="#ff6bd8"/><rect x="6" y="9" width="28" height="22" rx="8" fill="#1a2866" stroke="#38e1ff" stroke-width="2"/><circle cx="14" cy="19" r="3.6" fill="#38e1ff"/><circle cx="26" cy="19" r="3.6" fill="#38e1ff"/><circle cx="14.8" cy="18.4" r="1.2" fill="#04061a"/><circle cx="26.8" cy="18.4" r="1.2" fill="#04061a"/><path d="M14 26h12" stroke="#b06bff" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+          <img id="doorAvatar" src="assets/caelia.png" alt="Caelia">
+          <div id="doorChoices"><button class="btn" id="goChat" type="button">Chat Room</button><button class="btn" id="goGuest" type="button">Guest Room</button></div>
+          <button class="btn ghost sm" id="doorClose" type="button">Close the door</button>
+        </div>
       </section>
       <section class="panel">
         <div class="ptitle">🧊 Active Engines</div>
@@ -475,13 +455,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
             <circle cx="37" cy="26" r="3.4" fill="#38e1ff"/>
           </svg>
         </button>
-        <div id="crystalHint"></div>
         <div id="caeliaBtns">
-          <button class="cbtn" data-cfn="ask">Ask Caelia</button>
-          <button class="cbtn" data-cfn="savemem">Save Memory</button>
-          <button class="cbtn" data-cfn="newtask">New Task</button>
-          <button class="cbtn alt" data-cfn="presence">Caelia Presence</button>
-          <button class="cbtn alt" data-cfn="represent">Represent Alicia</button>
           <button class="cbtn alt" data-cfn="private">Private Caelia</button>
         </div>
       </section>
@@ -505,21 +479,14 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
   </div>
 
   <!-- BOTTOM -->
-  <section id="counters"></section>
   <div id="sysrow">
     <section class="panel">
-      <div class="ptitle">📈 System Overview <span style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">Last 7 Days ▾</span></div>
+      <div class="ptitle">📈 System Overview <span id="sysWhen" style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">Last 7 days</span></div>
       <div class="sysgrid" id="sysGrid"></div>
     </section>
     <section class="panel">
-      <div class="ptitle">🗄️ Storage Container</div>
-      <div id="storageBarWrap"><div id="storageTrack"><div id="storageFill"></div></div></div>
-      <div id="storageMeta"><span></span><span><b style="color:var(--txt)">68% Used</b><br>420 GB / 1 TB</span></div>
-      <div class="legend">
-        <span><i style="background:#38e1ff"></i>Files</span><span><i style="background:#b06bff"></i>Memory</span>
-        <span><i style="background:#ffcf5c"></i>Notes</span><span><i style="background:#8b7cf0"></i>Apps / Config</span>
-        <span><i style="background:#5b8cff"></i>Backups</span>
-      </div>
+      <div class="ptitle">🗄️ Caelia's Database</div>
+      <div id="dbBox" style="padding:2px 16px 14px"></div>
     </section>
   </div>
 </div><!-- /main -->
@@ -552,6 +519,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
     </div>
     <div class="acard" id="myRooms" style="margin-bottom:12px" hidden></div>
     <div class="acard" id="myInvites" style="margin-bottom:12px" hidden></div>
+    <div class="acard" id="memCard" style="margin-bottom:12px" hidden></div>
     <div class="acard" style="margin-bottom:12px">
       <div class="rowflex"><h4 style="margin:0">🛰 Caelia Status</h4><span class="note" id="csTime" style="margin:0 0 0 auto"></span><button class="btn sm" id="csRefresh">↻ Refresh</button></div>
       <div id="csBody"><p class="note">Loading…</p></div>
@@ -579,7 +547,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
           <button class="btn sm pink" id="teachSend">Teach</button>
         </div>
         <div id="teachQueue" style="margin-top:8px;font-size:12px"></div>
-        <p class="note">Learning metrics (local demo — live values arrive when the Brain backend connects):</p>
+        <p class="note">Her real numbers, from her brain:</p>
         <div id="learnMetrics" style="margin-top:6px"></div>
       </div>
       <div class="acard">
@@ -719,6 +687,18 @@ const BrainAPI = {
   },
   logout(){ this.pass=null; try{localStorage.removeItem("caelia_session");}catch(e){} dispatchEvent(new Event("caelia-signed-out")); },
   async chat(message){ return this.request("/chat",{message}); },
+  // Sends a file to the backend, which hands readable text to Caelia. Always says what really happened.
+  async upload(file){
+    if(!this.token) return {ok:false,error:"SIGNED_OUT"};
+    try{ const fd=new FormData(); fd.append("file",file,file.name);
+      const res=await fetch(this.endpoint+"/files",{method:"POST",headers:{Authorization:"Bearer "+this.token},body:fd});
+      const d=await res.json().catch(()=>({}));
+      if(res.status===401){ return {ok:false,error:"UNAUTHORIZED"}; }
+      if(!res.ok) return {ok:false,error:d.error||("HTTP "+res.status)};
+      return {ok:true,...d};
+    }catch(e){ return {ok:false,error:"BACKEND_UNAVAILABLE",note:e.message}; }
+  },
+  async saveMemory(text){ if(!this.token) return {ok:false,error:"SIGNED_OUT"}; return this.request("/memory/facts",{text}); },
   async teach(directive){ return this.request("/teach",{directive,source:"alicia"}); },
   async failsafe(prompt){ return this.request("/failsafe",{prompt}); },
   async runEngine(engineId,params){ return this.request(`/engines/${encodeURIComponent(engineId)}/run`,params||{}); },
@@ -779,7 +759,7 @@ const seed=()=>({
 });
 let state;
 try{ state=JSON.parse(localStorage.getItem(LSKEY))||seed(); }catch(e){ state=seed(); }
-const save=()=>{ try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){} };
+const save=()=>{ try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){} if(typeof paintPct==="function") try{ paintPct(); }catch(e){} };
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let _id=1000; const nid=()=>++_id+Date.now()%100000;
@@ -793,15 +773,48 @@ $("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal()
 /* ================= ORBS (sun rays) ================= */
 const ORBS=[
   {v:"memory",t:"Memory",a:-90,ic:'<path d="M12 4a3 3 0 0 1 3 3c2.5 0 4 2 4 4.5S17 20 12 20s-7-3.5-7-8.5S7 7 9.5 7A3 3 0 0 1 12 4z"/>'},
-  {v:"chat",t:"Chat",a:-52,ic:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>'},
-  {v:"tasks",t:"Tasks",a:-14,ic:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
-  {v:"apps",t:"Apps",a:24,ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
-  {v:"agents",t:"Agents",a:62,ic:'<rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/>'},
-  {v:"automations",t:"Automations",a:100,ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
-  {v:"plugins",t:"Plugins",a:138,ic:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>'},
-  {v:"skills",t:"Skills",a:176,ic:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'},
-  {v:"files",t:"Files",a:214,ic:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'}
+  {v:"chat",t:"Chat",a:-50,ic:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>'},
+  {v:"tasks",t:"Tasks",a:-10,ic:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
+  {v:"apps",t:"Apps",a:30,ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
+  {v:"agents",t:"Agents",a:70,ic:'<rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/>'},
+  {v:"automations",t:"Automations",a:110,ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'},
+  {v:"plugins",t:"Plugins",a:150,ic:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>'},
+  {v:"skills",t:"Skills",a:190,ic:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'},
+  {v:"files",t:"Files",a:230,ic:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'}
 ];
+/* Real numbers only. Memory and Skills come from Caelia's brain, so they show once Alicia is signed in; Tasks counts this device's list.
+   A number that can't be loaded is left off, never guessed. */
+let brainNums={};
+const share=(a,b)=>b>0?Math.round(100*a/b):null;
+function realNums(){
+  const done=state.tasks.filter(t=>t.status==="complete").length;
+  return {...brainNums,tasks:{p:share(done,state.tasks.length),t:"Tasks finished",d:`${done} of ${state.tasks.length} tasks`}};
+}
+function paintPct(){
+  const n=realNums();
+  $$("[data-pct]").forEach(e=>{ const x=n[e.dataset.pct], on=!!x&&x.p!==null; e.hidden=!on; e.textContent=on?x.p+"%":""; if(on) e.parentNode.title=`${x.t}: ${x.d}`; });
+}
+async function loadNums(){
+  const pass=BrainAPI.pass; if(!pass){ brainNums={}; sysData=null; renderSys(); return paintPct(); }
+  const [o,m]=await Promise.all([BrainAPI.request("/caelia/overview",undefined,"GET"),BrainAPI.request("/caelia/memory",undefined,"GET")]);
+  if(BrainAPI.pass!==pass) return;
+  const n={}, st=o.ok&&o.brain&&o.brain.tracker&&o.brain.tracker.stats;
+  if(m.ok&&m.containers){ const l=m.containers.filter(c=>c.name!=="Discard Log"), all=l.reduce((a,c)=>a+c.count,0), wait=l.reduce((a,c)=>a+(c.waiting||0),0);
+    n.memory={p:share(all-wait,all),t:"Memory sorted and settled",d:`${all-wait} of ${all} memories, ${wait} waiting for you`}; }
+  if(st&&st.total){ const by=st.byHow||{};
+    n.skills={p:share(by["self-learned"]||0,st.total),t:"Learned on her own",d:`${by["self-learned"]||0} of ${st.total} things in her tracker`};
+    n.taught={p:share(by.taught||0,st.total),t:"Taught by you",d:`${by.taught||0} of ${st.total} things in her tracker`}; }
+  const b=o.ok&&o.brain; sysData=b&&b.tracker&&b.tracker.timeline?{timeline:b.tracker.timeline,db:b.database,at:Date.now()}:null; renderSys();
+  brainNums=n; paintPct(); if($("#learnMetrics")) $("#learnMetrics").innerHTML=numBars();
+}
+function numBars(){
+  const n=realNums(), c={memory:"#38e1ff",skills:"#b06bff",taught:"#ff6bd8"};
+  const h=Object.keys(c).filter(k=>n[k]&&n[k].p!==null).map(k=>`<div style="margin:10px 0"><div class="rowflex" style="justify-content:space-between;font-size:12px"><span>${n[k].t} <small style="color:var(--dim)">${esc(n[k].d)}</small></span><b>${n[k].p}%</b></div>
+    <div class="cs-bar" style="margin:5px 0 0;flex:none"><i style="width:${n[k].p}%;background:${c[k]}"></i></div></div>`).join("");
+  return h||`<p style="font-size:12px;color:var(--dim)">${BrainAPI.pass?"Her numbers couldn't be loaded just now.":"Sign in to see her real numbers."}</p>`;
+}
+addEventListener("caelia-signed-in",loadNums); addEventListener("caelia-signed-out",()=>{ brainNums={}; sysData=null; paintPct(); renderSys(); });
+setInterval(()=>{ if(!document.hidden&&BrainAPI.pass) loadNums(); },60000);
 function buildOrbs(){
   const stage=$("#sunStage"), R=168;
   ORBS.forEach(o=>{
@@ -810,8 +823,7 @@ function buildOrbs(){
     ray.style.width=R-88+"px"; ray.style.transform=`rotate(${o.a}deg) translateX(88px)`; stage.appendChild(ray);
     const w=document.createElement("div"); w.className="orbit";
     w.style.transform=`translate(${x}px,${y}px)`;
-    const pct=o.v==="memory"||o.v==="skills"||o.v==="tasks"
-      ? `<span class="pct">${o.v==="memory"?state.learning.core:o.v==="skills"?state.learning.experiential:state.learning.ethics}%</span>` : "";
+    const pct=`<span class="pct" data-pct="${o.v}" hidden></span>`;
     w.innerHTML=`<button class="orb" data-view="${o.v}" title="${o.t}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${o.ic}</svg><span>${o.t}</span>${pct}</button>`;
     stage.appendChild(w);
@@ -827,21 +839,7 @@ const ICO={
   automations:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   plugins:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>',
   skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>'};
-function renderCounters(){
-  const c=state.counters, defs=[
-    ["files","Files",c.files.toLocaleString(),"Files Stored","c1"],
-    ["memory","Memory",c.memory.toLocaleString(),"Saved Facts","c2"],
-    ["apps","Apps",c.apps,"Connected Apps","c3"],
-    ["automations","Automations",c.automations,"Active Automations","c4"],
-    ["plugins","Plugins",c.plugins,"Connected Services","c5"],
-    ["skills","Skills",c.skills,"Curated Skills","c6"]];
-  $("#counters").innerHTML=defs.map(d=>`
-    <div class="panel count ${d[4]}" data-view="${d[0]}">
-      <div class="ch">${ICO[d[0]]}${d[1]}</div>
-      <div class="big">${d[2]}<span class="arr">→</span></div><small>${d[3]}</small>
-    </div>`).join("");
-  $$("#counters .count").forEach(el=>el.onclick=()=>openView(el.dataset.view));
-}
+function renderCounters(){ paintPct(); }
 function renderActivity(){
   $("#activityFeed").innerHTML=state.activity.filter(x=>!/hidden admin/i.test(x.t)).slice(0,6).map(a=>
     `<div class="actrow"><div class="ai">${a.i}</div><span>${esc(a.t)}</span><time>${esc(a.time)}</time></div>`).join("");
@@ -855,17 +853,43 @@ function renderPins(){
   }).join("");
   $$("#pinList .pinrow").forEach(el=>el.onclick=e=>{ if(e.target.classList.contains("dots"))return; openView("notes",{cat:el.dataset.cat}); });
 }
-function spark(color){
-  const p=[8,14,10,18,14,22,19,26]; const pts=p.map((v,i)=>`${i*14},${30-v}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+/* System Overview: real numbers from her brain. The first three graphs are her last 7 days; the fourth measures her brain live and moves while the page is open. */
+let sysData=null; const beats=[];
+const C7=["#38e1ff","#b06bff","#ff6bd8","#34e0a1","#ffcf5c","#5b8cff"];
+function spark(vals,color,label){
+  const max=Math.max(1,...vals), n=Math.max(1,vals.length-1), pt=vals.map((v,i)=>[+(i*96/n+2).toFixed(1),+(27-24*v/max).toFixed(1)]);
+  const line=pt.map(p=>p.join(",")).join(" "), last=pt[pt.length-1]||[2,27];
+  return `<div class="sparkbox" role="img" aria-label="${esc(label)}"><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,29 ${line} ${last[0]},29" fill="${color}" opacity=".16"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><i style="left:${last[0]}%;top:${last[1]/30*100}%;background:${color};box-shadow:0 0 8px ${color}"></i></div>`;
+}
+function week(tl,how,back){ // seven daily counts, oldest first; back=7 is the week before
+  const by=Object.fromEntries((tl||[]).map(d=>[d.day,d])), out=[];
+  for(let i=6+back;i>=back;i--){ const d=by[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]; out.push(d?how.reduce((a,h)=>a+(d[h]||0),0):0); }
+  return out;
 }
 function renderSys(){
-  const s=state.sys;
-  $("#sysGrid").innerHTML=`
-    <div class="sysbox"><small>Tasks Completed</small><div class="v">${s.tasks} <span class="d">↑ +${s.tasksD}%</span></div>${spark("#38e1ff")}</div>
-    <div class="sysbox"><small>Time Saved</small><div class="v">${s.time} <span style="font-size:13px">hrs</span> <span class="d">↑ +${s.timeD}%</span></div>${spark("#b06bff")}</div>
-    <div class="sysbox"><small>Apps Connected</small><div class="v">${s.apps} <span class="d">↑ +${s.appsD}</span></div>${spark("#5b8cff")}</div>
-    <div class="sysbox"><small>Automations Active</small><div class="v">${s.auto} <span class="d">↑ +${s.autoD}</span></div>${spark("#34e0a1")}</div>`;
+  const box=$("#sysGrid"), db=$("#dbBox");
+  if(!sysData){ const why=BrainAPI.pass?"Her numbers couldn't be loaded just now.":"Sign in to see her real numbers.";
+    box.innerHTML=`<p class="sysnote">${why}</p>`; db.innerHTML=`<p class="sysnote" style="margin:0">${why}</p>`; $("#sysWhen").textContent="Last 7 days"; return paintBeat(); }
+  const tl=sysData.timeline, sum=a=>a.reduce((x,y)=>x+y,0);
+  box.innerHTML=[["Things she took in",["taught","self-learned","prompted","unprompted"],C7[0]],["Learned on her own",["self-learned","unprompted"],C7[1]],["Taught by you",["taught"],C7[2]]].map(([t,how,c])=>{
+    const w=week(tl,how,0), n=sum(w), was=sum(week(tl,how,7));
+    return `<div class="sysbox"><small>${t}</small><div class="v">${n.toLocaleString()} <span class="d" style="color:var(--dim)">${was.toLocaleString()} the week before</span></div>${spark(w,c,t+", last 7 days: "+w.join(", "))}</div>`; }).join("");
+  $("#sysWhen").textContent="Last 7 days · updated "+new Date(sysData.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const d=sysData.db||{}, rows=(d.byDomain||[]).filter(x=>x.n>0), total=rows.reduce((a,x)=>a+x.n,0);
+  db.innerHTML=!d.connected?`<p class="sysnote" style="margin:0">Her database isn't answering right now.</p>`
+    :`<div class="sysbox" style="border:none;background:none;padding:0 0 8px"><div class="v">${(d.records||0).toLocaleString()} <span class="d" style="color:var(--dim)">records saved</span></div></div>
+      <div class="dbbar">${rows.map((x,i)=>`<i style="width:${100*x.n/total}%;background:${C7[i%6]}"></i>`).join("")}</div>
+      <div class="legend" style="padding:10px 0 0">${rows.slice(0,8).map((x,i)=>`<span><i style="background:${C7[i%6]}"></i>${esc(x.domain)} ${x.n}</span>`).join("")}</div>`;
+  paintBeat();
+}
+function paintBeat(){
+  let e=$("#beatBox"); if(!e){ e=document.createElement("div"); e.className="sysbox"; e.id="beatBox"; $("#sysGrid").append(e); }
+  const l=beats[beats.length-1], ok=beats.filter(b=>b!==null);
+  e.innerHTML=`<small>Her brain, live</small><div class="v">${l===undefined?"…":l===null?"Not answering":(l/1000).toFixed(1)+' sec<span class="d" style="color:var(--dim)">to answer a check</span>'}</div>${ok.length?spark(beats.map(b=>b===null?0:b),C7[3],"Seconds to answer, newest last"):""}`;
+}
+async function beat(){
+  if(document.hidden) return;
+  const t=performance.now(), r=await BrainAPI.health(); beats.push(r.ok&&r.brain&&r.brain.reachable?Math.round(performance.now()-t):null); if(beats.length>24) beats.shift(); paintBeat();
 }
 function renderNeural(){
   const tags={sens:["sens","SENSORY","#38e1ff"],act:["act","ACTION","#b06bff"],mem:["mem","MEMORY","#ff6bd8"]};
@@ -878,18 +902,18 @@ function renderNeural(){
 "use strict";
 /* ================= MODULE VIEWS ================= */
 let drawerView="dashboard", drawerArg=null;
-function openView(v,arg){ drawerView=v; drawerArg=arg||null;
+function openView(v,arg){ if(v==="memory") return openMemory(); drawerView=v; drawerArg=arg||null;
   $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view===v||(v==="dashboard"&&n.dataset.view==="dashboard")));
   if(v==="dashboard"){ $("#drawer").classList.remove("open"); return; }
   renderView(); $("#drawer").classList.add("open"); }
 function closeDrawer(){ if(window.leaveRoom) leaveRoom(); $("#drawer").classList.remove("open"); $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="dashboard")); }
 $("#drawerClose").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); closeModal(); $("#admin").classList.remove("open"); }});
-$$(".navitem").forEach(n=>n.onclick=()=>openView(n.dataset.view));
+$$(".navitem[data-view]").forEach(n=>n.onclick=()=>openView(n.dataset.view));
 document.addEventListener("click",e=>{ const el=e.target.closest("[data-view]"); if(el&&!el.classList.contains("navitem")&&!el.classList.contains("orb")&&!el.classList.contains("count")&&!el.classList.contains("engcard")) openView(el.dataset.view); });
 
 let privateRooms=[]; // filled from the backend once Alicia is signed in, emptied when she signs out
-const VTITLES={chat:"💬 Chat with Caelia",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
+const VTITLES={chat:"💬 Chat with Caelia",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files for Caelia",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
 
 function renderView(){
   const v=drawerView, B=$("#drawerBody");
@@ -898,10 +922,23 @@ function renderView(){
   $("#drawerTitle").textContent=VTITLES[v]||"";
   if(v!=="guest") leaveRoom();
   ({chat:vChat,guest:vGuest,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
-    notes:vNotes,memory:vMemory,automations:vAutomations,analytics:vAnalytics,engines:vEngines,
+    notes:vNotes,automations:vAutomations,analytics:vAnalytics,engines:vEngines,
     marketplace:vMarketplace,settings:vSettings}[v]||vDashboard)(B);
 }
 /* ---- CHAT ---- */
+// What really happened to a file, in a few words: [status, message].
+function uploadSaid(r){
+  if(r.ok&&r.brain&&r.brain.sent) return ["sent",/\bread it\b/.test(r.brain.note||"")?"Read, and saved in her study notes":"Saved in her study notes"];
+  if(r.ok&&r.brain) return ["no",r.brain.note||"Caelia did not receive it."];
+  if(r.error==="SIGNED_OUT") return ["no","Not sent. Sign in so Caelia can receive files."];
+  return ["no","Not sent. Caelia could not be reached."];
+}
+function memorySaid(r){
+  if(r.ok&&r.brain&&r.brain.sent) return "Saved. Caelia has it.";
+  if(r.ok) return "Saved here, but Caelia's brain did not take it ("+((r.brain&&r.brain.reason)||"not sent")+").";
+  if(r.error==="SIGNED_OUT") return "Saved on this device only. Sign in so it reaches Caelia.";
+  return "Saved on this device only. Caelia could not be reached.";
+}
 function chatHTML(target){ return `
   <div class="card"><b style="font-size:12px;color:var(--dim)">Live Brain mode: this chat calls the brain endpoint when it is running. <span class="backendTag">BACKEND</span></b></div>
   <div id="chatBox"><div id="chatLog"></div>
@@ -940,7 +977,7 @@ function vTasks(B){
     </div>`).join("")||`<p style="color:var(--faint);font-size:12px">No tasks yet.</p>`;
     $$("#tList .tgl").forEach(b=>b.onclick=()=>{ const t=state.tasks.find(x=>x.id==b.dataset.t);
       t.status=t.status==="complete"?"in progress":"complete";
-      if(t.status==="complete"){ state.sys.tasks++; } save(); paint(); renderSys(); logActivity("✓",`Task ${t.status}: ${t.title.slice(0,30)}`); });
+      if(t.status==="complete"){  } save(); paint(); logActivity("✓",`Task ${t.status}: ${t.title.slice(0,30)}`); });
     $$("#tList [data-del]").forEach(b=>b.onclick=()=>{ state.tasks=state.tasks.filter(x=>x.id!=b.dataset.del); save(); paint(); });
   };
   $("#tAdd").onclick=()=>{ const i=$("#tTitle"),v=i.value.trim(); if(!v)return;
@@ -996,22 +1033,37 @@ function vPlugins(B){
 }
 /* ---- FILES ---- */
 function vFiles(B){
-  B.innerHTML=`<div class="card"><h4>Upload</h4>
-    <div class="rowflex"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Caelia reads and learns from uploads.</span></div></div>
-    <div class="card"><h4>Files (${state.files.length})</h4><div id="fList"></div></div>
-    <div class="card"><h4>⬇ Downloads</h4><p style="font-size:11px;color:var(--dim)">Exports and generated reports land here.</p><div id="dList"></div></div>`;
-  const paint=()=>{ $("#fList").innerHTML=state.files.map((f,i)=>`
-    <div class="listitem"><div class="lt"><b>${esc(f.n)}</b><div class="ls">${esc(f.t)} · ${(f.s/1024).toFixed(1)} KB</div></div>
-    <button class="btn sm ghost" data-dl="${i}">Download</button></div>`).join("")||`<p style="color:var(--faint);font-size:12px">No files yet.</p>`;
-    $$("#fList [data-dl]").forEach(b=>b.onclick=()=>{ const f=state.files[+b.dataset.dl];
-      if(f.data){ const a=document.createElement("a"); a.href=f.data; a.download=f.n; a.click(); }
-      else toast("File metadata only — original bytes were not retained for this upload."); }); };
-  $("#fUp").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{
-    [...fp.files].forEach(file=>{ const rd=new FileReader();
-      rd.onload=()=>{ state.files.unshift({n:file.name,t:file.type||"file",s:file.size,data:file.size<800000?rd.result:null});
-        state.counters.files++; save(); paint(); renderCounters(); logActivity("📄",`File uploaded: ${file.name.slice(0,30)}`); };
-      rd.readAsDataURL(file); }); fp.value=""; }; fp.click(); };
-  paint();
+  B.innerHTML=`<div class="card"><h4>Give Caelia a file</h4>
+    <input class="tinput" id="fNote" maxlength="500" placeholder="Note to her about it (optional)" aria-label="Note to Caelia about the file">
+    <div class="rowflex" style="margin-top:8px"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Text files, PDFs and pictures.</span></div>
+    <div id="fList" style="margin-top:8px"></div></div>`;
+  paintFiles();
+  $("#fUp").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{ const note=$("#fNote")?$("#fNote").value.trim():""; if($("#fNote")) $("#fNote").value="";
+    [...fp.files].forEach(file=>{ const f={id:nid()+"-"+Math.random().toString(36).slice(2,7),n:file.name,t:file.type||"file",s:file.size,note,data:null,st:"no",say:"Not sent yet."};
+      state.files.unshift(f); logActivity("📄",`File for Caelia: ${file.name.slice(0,30)}`); sendFile(f,file); }); fp.value=""; }; fp.click(); };
+}
+const sending=new Set(); let sureFile="";
+/* A small copy stays on this device only until Caelia has the file, so a failed one can be sent again. */
+async function sendFile(f,file){
+  sending.add(f.id); paintFiles();
+  if(!f.data&&file.size<800000) f.data=await new Promise(ok=>{ const rd=new FileReader(); rd.onload=()=>ok(rd.result); rd.onerror=()=>ok(null); rd.readAsDataURL(file); });
+  save();
+  const [st,said]=uploadSaid(await BrainAPI.upload(file)); f.st=st; f.say=said;
+  if(st==="sent"){ f.data=null;
+    if(f.note){ const m=await BrainAPI.saveMemory(`About the file ${f.n}: ${f.note}`); if(!(m.ok&&m.brain&&m.brain.sent)) f.say+=". Your note did not reach her: "+f.note; else f.note=""; } }
+  sending.delete(f.id); save(); paintFiles();
+}
+function paintFiles(){
+  const box=$("#fList"); if(!box) return;
+  state.files.forEach(f=>{ if(!f.id) f.id=nid()+"-"+Math.random().toString(36).slice(2,7); });
+  box.innerHTML=state.files.map(f=>{ const busy=sending.has(f.id), ok=f.st==="sent";
+    return `<div class="listitem"><div class="lt"><b>${esc(f.n)}</b><div class="ls" style="color:var(--${busy?"dim":ok?"ok":"warn"})">${busy?"Sending to Caelia…":(ok?"✓ ":"")+esc(f.say||"From before. No record that Caelia got it.")}</div></div>
+    ${busy?"":`${!ok&&f.data?`<button class="btn sm" data-fsend="${esc(f.id)}">Send</button>`:""}<button class="btn sm ghost" data-frm="${esc(f.id)}">${sureFile===f.id?"Tap again to remove":"Remove"}</button>`}</div>`; }).join("");
+  $$("#fList [data-fsend]").forEach(b=>b.onclick=async()=>{ const f=state.files.find(x=>x.id===b.dataset.fsend);
+    try{ const blob=await (await fetch(f.data)).blob(); sendFile(f,new File([blob],f.n,{type:f.t.includes("/")?f.t:blob.type})); }catch(e){ toast("Choose the file again to send it."); } });
+  $$("#fList [data-frm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.frm, f=state.files.find(x=>x.id===id);
+    if(f.st!=="sent"&&sureFile!==id){ sureFile=id; return paintFiles(); }
+    sureFile=""; state.files=state.files.filter(x=>x.id!==id); save(); paintFiles(); }); // clears this list only; what she saved stays with her
 }
 /* ---- NOTES ---- */
 function vNotes(B){
@@ -1030,24 +1082,6 @@ function vNotes(B){
   $("#nAdd").onclick=()=>{ const t=$("#nTitle").value.trim(); if(!t)return;
     state.notes.unshift({id:nid(),cat:$("#nCat").value,title:t,body:$("#nBody").value,ts:Date.now()});
     save(); paint(); renderPins(); logActivity("📌",`Note pinned: ${t.slice(0,30)}`); $("#nTitle").value=""; $("#nBody").value=""; };
-  paint();
-}
-/* ---- MEMORY ---- */
-function vMemory(B){
-  B.innerHTML=`<div class="card"><h4>Short-term — current context</h4>
-    <p style="font-size:12px;color:var(--dim)">This conversation and session. Clears when the session ends; Saved Facts persist.</p></div>
-    <div class="card"><h4>Save a Memory</h4><div class="rowflex">
-    <input class="tinput" id="mText" placeholder="Something Caelia should remember..."><button class="btn" id="mAdd">Save</button></div></div>
-    <div class="card"><h4>Saved Facts (${state.facts.length})</h4><div id="mList"></div></div>
-    <div class="card"><h4>Daily Session Summaries</h4><p style="font-size:12px;color:var(--faint)">Summaries generate when the Brain backend is live. <span class="backendTag">BACKEND</span></p></div>`;
-  const paint=()=>{ $("#mList").innerHTML=state.facts.map(f=>`
-    <div class="listitem"><div class="lt">${esc(f.text)}<div class="ls">${new Date(f.ts).toLocaleString()}</div></div>
-    <button class="x" data-md="${f.id}" style="width:26px;height:26px;font-size:12px">✕</button></div>`).join("");
-    $$("#mList [data-md]").forEach(b=>b.onclick=()=>{ state.facts=state.facts.filter(x=>x.id!=b.dataset.md);
-      state.counters.memory=state.facts.length; save(); paint(); renderCounters(); }); };
-  $("#mAdd").onclick=()=>{ const v=$("#mText").value.trim(); if(!v)return;
-    state.facts.unshift({id:nid(),text:v,ts:Date.now()}); state.counters.memory=state.facts.length;
-    save(); paint(); renderCounters(); logActivity("🧠",`Memory saved`); $("#mText").value=""; toast("Saved to Caelia's memory."); };
   paint();
 }
 /* ---- AUTOMATIONS ---- */
@@ -1071,12 +1105,7 @@ function vAutomations(B){
 }
 /* ---- ANALYTICS ---- */
 function vAnalytics(B){
-  const L=state.learning;
-  B.innerHTML=`<div class="card"><h4>Caelia's Self-Analytics <span class="backendTag">LOCAL DEMO</span></h4>
-    ${[["Core learning",L.core,"#38e1ff"],["Experiential learning",L.experiential,"#b06bff"],["Ethics / soul",L.ethics,"#ff6bd8"]].map(x=>`
-    <div style="margin:10px 0"><div class="rowflex" style="justify-content:space-between;font-size:12px"><span>${x[0]}</span><b>${x[1]}%</b></div>
-    <div id="storageTrack" style="margin-top:5px"><div id="storageFill" style="width:${x[1]}%;background:${x[2]}"></div></div></div>`).join("")}
-    <p style="font-size:11px;color:var(--faint)">Live percentages arrive with the Brain backend. Only Alicia teaches her.</p></div>
+  B.innerHTML=`<div class="card"><h4>Caelia's Self-Analytics</h4>${numBars()}</div>
     <div class="card"><h4>Connected-App Analytics</h4>
     <div class="ph" data-ph="app analytics"><b>App Analytics</b>Plug in an app to light this up</div></div>
     <div class="card"><h4>Renter / Shop Analytics</h4>
@@ -1097,8 +1126,20 @@ function vEngines(B){
     <div class="kv"><span>${r.st==="ready"?"✅":"⏳"} ${esc(r.n)}</span><b style="color:${r.st==="ready"?"var(--ok)":"var(--warn)"}">${r.st.toUpperCase()}</b></div>`).join("")}</div>`;
   $$("#drawerBody [data-run]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.run, q=$("#eIn-"+id).value.trim()||"Untitled evaluation";
-    const r=await BrainAPI.runEngine(id,{q});
-    $("#eOut-"+id).innerHTML=`<div class="msg sys" style="margin:0">${esc(r.note)}</div>`;
+    const out=$("#eOut-"+id); out.innerHTML=`<div class="msg sys" style="margin:0">Sending…</div>`;
+    const r=await BrainAPI.runEngine(id,{target_name:q.slice(0,200),context_notes:q});
+    if(!r.ok){ out.innerHTML=`<div class="msg sys" style="margin:0">${esc(!BrainAPI.pass?"Sign in first, then run it again.":(r.note||r.error||"The engine could not be reached."))}</div>`; }
+    else if(r.job_id){ out.innerHTML=`<div class="msg sys" style="margin:0">Queued as job ${esc(r.job_id)}. Waiting for the result…</div>`;
+      let tries=0; const poll=async()=>{ tries++; const j=await BrainAPI.request("/engines/evaluations/"+encodeURIComponent(r.job_id),undefined,"GET");
+        const job=j.ok&&j.job; if(!job){ out.innerHTML=`<div class="msg sys" style="margin:0">Job ${esc(r.job_id)} is queued. Check back in a moment.</div>`; return; }
+        if(/done|complete|finished|ready/i.test(job.status||"")||job.result){ const res=job.result?JSON.stringify(job.result).slice(0,600):"(no details)";
+          out.innerHTML=`<div class="msg sys" style="margin:0">Done: ${esc(res)}</div>`; return; }
+        if(job.status==="needs_key"){ out.innerHTML=`<div class="msg sys" style="margin:0">The engine is wired and received it, but it needs its AI key set on the backend before it can answer.</div>`; return; }
+        if(/fail|error/i.test(job.status||"")){ out.innerHTML=`<div class="msg sys" style="margin:0">The evaluation failed: ${esc(job.error||job.status)}</div>`; return; }
+        if(tries>=15){ out.innerHTML=`<div class="msg sys" style="margin:0">Still running (${esc(job.status||"queued")}). Check back later.</div>`; return; }
+        out.innerHTML=`<div class="msg sys" style="margin:0">Job ${esc(r.job_id)}: ${esc(job.status||"queued")}…</div>`; setTimeout(poll,3000); };
+      setTimeout(poll,2000); }
+    else out.innerHTML=`<div class="msg sys" style="margin:0">${esc(r.note||"Sent.")}</div>`;
     logActivity("🧊",`Evaluation requested (${id}): ${q.slice(0,30)}`); pushNeural("sens",`Evaluation heartbeat → ${id}`); });
 }
 /* ---- MARKETPLACE ---- */
@@ -1130,26 +1171,9 @@ function vDashboard(){ closeDrawer(); }
 <script>
 "use strict";
 /* ================= CAELIA FUNCTION BUTTONS (original dashboard) ================= */
-function taskModal(){ modal(`<h3>New Task</h3><div class="fld"><label>Title</label><input class="tinput" id="mT"></div>
-  <div class="rowflex"><button class="btn" id="mTGo">Add task</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-  $("#mTGo").onclick=()=>{ const v=$("#mT").value.trim(); if(!v)return;
-    state.tasks.unshift({id:nid(),title:v,status:"in progress",ts:Date.now()}); save(); closeModal();
-    logActivity("✓","New task: "+v.slice(0,34)); toast("Task added."); }; }
-function memModal(){ modal(`<h3>Save Memory</h3><div class="fld"><label>Something Caelia should remember</label><textarea class="tinput" id="mM" rows="3"></textarea></div>
-  <div class="rowflex"><button class="btn" id="mMGo">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-  $("#mMGo").onclick=()=>{ const v=$("#mM").value.trim(); if(!v)return;
-    state.facts.unshift({id:nid(),text:v,ts:Date.now()}); state.counters.memory=state.facts.length; save(); closeModal();
-    renderCounters(); logActivity("🧠","Memory saved"); toast("Saved to Caelia's memory."); }; }
 $$("#caeliaBtns .cbtn").forEach(b=>b.onclick=()=>{
   const f=b.dataset.cfn;
   if(f==="ask"){ $("#askInput").focus(); }
-  else if(f==="savemem"){ memModal(); }
-  else if(f==="newtask"){ taskModal(); }
-  else if(f==="presence"){ togglePresence(); }
-  else if(f==="represent"){ modal(`<h3>Represent Alicia</h3><div class="fld"><label>Mode</label>
-    <select class="tinput" id="mR">${["Caelia as herself","Representing Alicia — business","Representing Alicia — personal","Silent observer"].map(r=>`<option ${r===state.role?"selected":""}>${r}</option>`).join("")}</select></div>
-    <div class="rowflex"><button class="btn" id="mRGo">Set</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-    $("#mRGo").onclick=()=>{ state.role=$("#mR").value; save(); closeModal(); logActivity("🎭","Representation: "+state.role); toast("Caelia will represent you: "+state.role); }; }
   else if(f==="private"){ openView("chat",{priv:true}); }
 });
 function togglePresence(){ state.presence=!state.presence; save(); paintPresence();
@@ -1164,24 +1188,17 @@ function vChat(B){ const priv=drawerArg&&drawerArg.priv;
   B.innerHTML=(priv?`<div class="card"><b style="font-size:12px;color:var(--pink)">🔒 Private Caelia — just you and her. Nothing here is shared.</b></div>`:"")+chatHTML(priv?"private":"main");
   bindChat(priv?"private":"main"); }
 
-/* ================= QUICK ACTIONS ================= */
-$$(".qalist button").forEach(b=>b.onclick=()=>{
-  const a=b.dataset.act;
-  if(a==="newchat") openView("chat");
-  else if(a==="newtask") taskModal();
-  else if(a==="upload") openView("files");
-  else if(a==="newnote") openView("notes");
-  else if(a==="runeval") openView("engines");
-  else if(a==="buildapp"){ modal(`<h3>Build an App</h3>
+/* ================= SIDEBAR ACTIONS ================= */
+function buildApp(){ modal(`<h3>Build an App</h3>
     <div class="fld"><label>App name</label><input class="tinput" id="bN"></div>
     <div class="fld"><label>URL / home</label><input class="tinput" id="bU"></div>
     <div class="rowflex"><button class="btn" id="bGo">Plug in as satellite</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-    $("#bGo").onclick=()=>{ const n=$("#bN").value.trim(); if(!n)return;
-      state.apps.push({n,u:$("#bU").value.trim()}); state.counters.apps=state.apps.length; save(); closeModal();
-      renderCounters(); logActivity("▦","App plugged in: "+n); toast(n+" is now a satellite."); }; }
-  else if(a==="newauto") openView("automations");
-  else if(a==="quickadd") toast("Custom quick actions can be added here later.");
-});
+  $("#bGo").onclick=()=>{ const n=$("#bN").value.trim(); if(!n)return;
+    state.apps.push({n,u:$("#bU").value.trim()}); state.counters.apps=state.apps.length; save(); closeModal();
+    logActivity("▦","App plugged in: "+n); toast(n+" is now a satellite."); }; }
+const SIDE_ACTS={runeval:()=>openView("engines"),buildapp:buildApp,newauto:()=>openView("automations")};
+$$("#sidebar [data-act]").forEach(b=>b.onclick=()=>SIDE_ACTS[b.dataset.act]());
+/* ================= ENGINE CARDS AND + BUTTONS ================= */
 $$(".engcard").forEach(el=>el.onclick=()=>openView("engines",{eng:el.dataset.eng}));
 $$(".plus[data-act]").forEach(p=>p.onclick=()=>{ if(p.dataset.act==="newnote") openView("notes"); else toast("Coming soon."); });
 
@@ -1209,7 +1226,7 @@ $("#bellBtn").onclick=()=>{ modal(`<h3>🔔 Notifications</h3>${state.activity.f
 function pushNeural(k,t){ state.neural.unshift({k,t,time:"just now"}); state.neural=state.neural.slice(0,8); save(); renderNeural(); }
 
 /* ================= HIDDEN ADMIN ================= */
-function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); paintRooms(); if(BrainAPI.pass) openInvites($("#myInvites")); paintCaelia(); paintTutors();
+function openAdmin(){ renderAdmin(); $("#admin").classList.add("open"); paintRooms(); if(BrainAPI.pass) { openInvites($("#myInvites")); openMemoryCard($("#memCard")); } loadNums(); paintCaelia(); paintTutors();
   const until=$("#signedInUntil"); if(until) until.textContent=BrainAPI.pass&&BrainAPI.pass.expiresAt?"● Signed in on this device until "+new Date(BrainAPI.pass.expiresAt).toLocaleDateString():"";
   setTimeout(async()=>{ const st=$("#brainStatus"); const r=await BrainAPI.health();
     if(st) st.textContent=!r.ok?"○ Backend not reachable yet — local Motherboard mode remains available."
@@ -1294,9 +1311,7 @@ $("#tutBody").addEventListener("click",async e=>{
   if(b.dataset.preject){ const r=await BrainAPI.request("/caelia/tutor/proposals/"+encodeURIComponent(b.dataset.preject)+"/reject",{}); toast(r.ok?"Rejected":(r.note||r.error)); paintTutors(); }
   if(b.dataset.dapprove){ const r=await BrainAPI.request("/caelia/lessons/"+encodeURIComponent(b.dataset.dapprove)+"/approve",{}); toast(r.ok?"Added to her core":(r.note||r.error)); paintTutors(); paintCaelia(); }
 });
-/* A signed-out visitor sees only the crystal. Its label is there once Alicia is signed in. */
-function paintCrystal(){ const me=!!BrainAPI.pass; $("#crystalHint").textContent=me?"△ HIDDEN ADMIN":""; $("#crystalBtn").title=me?"Hidden admin":"Caelia"; }
-paintCrystal(); addEventListener("caelia-signed-out",paintCrystal); addEventListener("caelia-signed-in",paintCrystal);
+/* The crystal has no label for anyone, signed in or not. */
 function showGate(msg){ $("#adminGate").style.display="flex"; $("#gateStatus").textContent=msg||""; setTimeout(()=>$("#gatePassword").focus(),50); }
 function hideGate(){ $("#adminGate").style.display="none"; $("#gatePassword").value=""; $("#gatePassword").type="password"; }
 $("#crystalBtn").onclick=async()=>{
@@ -1339,10 +1354,7 @@ function teachStatus(t){
 }
 function paintTeach(){
   $("#teachQueue").innerHTML=state.teachQueue.map(t=>{ const [label,color]=teachStatus(t); return `<div class="kv" style="gap:12px"><span>📜 ${esc(t.d)}</span><b style="color:var(--${color});text-align:right;flex:0 0 auto;max-width:45%">${label}</b></div>`; }).join("")||`<p style="font-size:11px;color:var(--faint)">No directives queued.</p>`;
-  const L=state.learning;
-  $("#learnMetrics").innerHTML=[["Core learning",L.core,"#38e1ff"],["Experiential",L.experiential,"#b06bff"],["Ethics / soul",L.ethics,"#ff6bd8"]].map(x=>`
-    <div class="rowflex" style="font-size:11px;margin:5px 0"><span style="width:110px">${x[0]}</span>
-    <div style="flex:1;height:8px;border-radius:99px;background:rgba(10,18,50,.9)"><div style="height:100%;width:${x[1]}%;border-radius:99px;background:${x[2]};box-shadow:0 0 8px ${x[2]}"></div></div><b>${x[1]}%</b></div>`).join("");
+  $("#learnMetrics").innerHTML=numBars();
 }
 // Resolves to true once her brain has the directive.
 async function teachDirective(d){ if(!d) return false;
@@ -1415,7 +1427,7 @@ $("#safeUpload").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{ [...fp
   state.safeFiles.push({n:f.name,ts:Date.now()}); }); save(); paintSafe(); fp.value=""; toast("Filed in the safe folder."); }; fp.click(); };
 function paintSoul(){ /* soul lessons shown inline as activity */ }
 $("#soulAdd").onclick=()=>{ const v=$("#soulInput").value.trim(); if(!v)return;
-  state.soul.push({t:v,ts:Date.now()}); state.learning.ethics=Math.min(100,state.learning.ethics+1); save();
+  state.soul.push({t:v,ts:Date.now()}); save();
   $("#soulInput").value=""; paintTeach(); pushNeural("mem","Soul lesson: "+v.slice(0,40)); logActivity("💜","Soul lesson taught"); toast("Lesson added to her soul."); };
 $("#failsafeSend").onclick=async()=>{ const v=$("#failsafeInput").value.trim(); if(!v)return;
   const r=await BrainAPI.failsafe(v); state.failsafe.unshift({t:v,ts:Date.now()}); save(); paintFailsafe();
@@ -1448,10 +1460,21 @@ $("#privSend").onclick=()=>{ const v=$("#privInput").value.trim(); if(!v)return;
   state.privDiscuss.unshift({t:v,ts:Date.now()}); save(); paintPriv(); $("#privInput").value=""; };
 
 /* ================= INIT ================= */
-buildOrbs(); renderCounters(); renderActivity(); renderPins(); renderSys(); renderNeural(); paintPresence();
+buildOrbs(); loadNums(); renderActivity(); renderPins(); renderSys(); renderNeural(); paintPresence(); beat(); setTimeout(beat,3000); setInterval(beat,10000);
 if(state.voiceOut) $("#speakToggle").style.boxShadow="var(--glow-c)";
 save();
 </script>
+<div id="speechDock" role="region" aria-label="Talk with Caelia">
+  <div id="dockReply" tabindex="0" aria-live="polite">Caelia's words show here. You can select and copy them.</div>
+  <div id="dockRow">
+    <button type="button" class="dockbtn" id="dockCopy" title="Copy what she said">Copy</button>
+    <textarea id="dockInput" rows="1" placeholder="Talk to Caelia…" autocomplete="off" enterkeyhint="send"></textarea>
+    <button type="button" class="dockbtn" id="dockPaste" title="Paste into the box">Paste</button>
+    <button type="button" class="dockbtn go" id="dockSend">Send</button>
+  </div>
+</div>
 <script src="rooms.js"></script>
+<script src="memory.js"></script>
+<script src="door.js"></script>
 </body>
 </html>

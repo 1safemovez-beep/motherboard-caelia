@@ -170,7 +170,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 #crystalBtn{background:none;border:none;padding:2px;cursor:pointer;z-index:4;transition:.25s}
 #crystalBtn:hover{transform:scale(1.14) rotate(2deg)}
 #crystalBtn svg{width:74px;height:62px;filter:drop-shadow(0 0 14px rgba(56,225,255,.85))}
-#crystalHint{font-size:10px;color:var(--faint);letter-spacing:1.5px;margin-top:1px}
 /* caelia function buttons (from original dashboard) */
 #caeliaBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 6px 12px}
 .cbtn{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#06122e;border:none;
@@ -449,7 +448,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
             <circle cx="37" cy="26" r="3.4" fill="#38e1ff"/>
           </svg>
         </button>
-        <div id="crystalHint"></div>
         <div id="caeliaBtns">
           <button class="cbtn alt" data-cfn="presence">Caelia Presence</button>
           <button class="cbtn alt" data-cfn="private">Private Caelia</button>
@@ -1286,9 +1284,7 @@ $("#tutBody").addEventListener("click",async e=>{
   if(b.dataset.preject){ const r=await BrainAPI.request("/caelia/tutor/proposals/"+encodeURIComponent(b.dataset.preject)+"/reject",{}); toast(r.ok?"Rejected":(r.note||r.error)); paintTutors(); }
   if(b.dataset.dapprove){ const r=await BrainAPI.request("/caelia/lessons/"+encodeURIComponent(b.dataset.dapprove)+"/approve",{}); toast(r.ok?"Added to her core":(r.note||r.error)); paintTutors(); paintCaelia(); }
 });
-/* A signed-out visitor sees only the crystal. Its label is there once Alicia is signed in. */
-function paintCrystal(){ const me=!!BrainAPI.pass; $("#crystalHint").textContent=me?"△ HIDDEN ADMIN":""; $("#crystalBtn").title=me?"Hidden admin":"Caelia"; }
-paintCrystal(); addEventListener("caelia-signed-out",paintCrystal); addEventListener("caelia-signed-in",paintCrystal);
+/* The crystal has no label for anyone, signed in or not. */
 function showGate(msg){ $("#adminGate").style.display="flex"; $("#gateStatus").textContent=msg||""; setTimeout(()=>$("#gatePassword").focus(),50); }
 function hideGate(){ $("#adminGate").style.display="none"; $("#gatePassword").value=""; $("#gatePassword").type="password"; }
 $("#crystalBtn").onclick=async()=>{

@@ -107,3 +107,9 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
 #sidebar .sidecmd:hover{background:rgba(56,225,255,.08);color:var(--cyan);transform:none;filter:none}
 #sidebar .sidecmd svg{width:20px;height:20px;flex:none}
 @media(max-width:860px){#sidebar .sidecmd{justify-content:center;padding:10px 0}#sidebar .sidecmd .lbl{display:none}}
+
+/* room for the talk box */
+#drawerBody{padding-bottom:calc(var(--dock,118px) + 20px)}
+#sidebar{padding-bottom:calc(var(--dock,118px) + 10px)}
+body:has(#admin.open) #speechDock{display:none}
+body:has(#drawer.open) #installMotherboard,body:has(#admin.open) #installMotherboard{display:none!important}

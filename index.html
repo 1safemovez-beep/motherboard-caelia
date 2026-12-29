@@ -782,33 +782,32 @@ const ORBS=[
   {v:"skills",t:"Skills",a:190,ic:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.5l6.3-.7z"/>'},
   {v:"files",t:"Files",a:230,ic:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'}
 ];
-/* Real numbers only. Memory and Skills come from Caelia's brain, so they show once Alicia is signed in; Tasks counts this device's list.
+/* Real numbers only. They come from Caelia's brain, so they show once Alicia is signed in.
    A number that can't be loaded is left off, never guessed. */
 let brainNums={};
 const share=(a,b)=>b>0?Math.round(100*a/b):null;
-function realNums(){
-  const done=state.tasks.filter(t=>t.status==="complete").length;
-  return {...brainNums,tasks:{p:share(done,state.tasks.length),t:"Tasks finished",d:`${done} of ${state.tasks.length} tasks`}};
-}
+function realNums(){ return brainNums; }
 function paintPct(){
   const n=realNums();
   $$("[data-pct]").forEach(e=>{ const x=n[e.dataset.pct], on=!!x&&x.p!==null; e.hidden=!on; e.textContent=on?x.p+"%":""; if(on) e.parentNode.title=`${x.t}: ${x.d}`; });
 }
 async function loadNums(){
   const pass=BrainAPI.pass; if(!pass){ brainNums={}; sysData=null; renderSys(); return paintPct(); }
-  const [o,m]=await Promise.all([BrainAPI.request("/caelia/overview",undefined,"GET"),BrainAPI.request("/caelia/memory",undefined,"GET")]);
+  const [o,j,k,m]=await Promise.all([BrainAPI.request("/caelia/overview",undefined,"GET"),BrainAPI.request("/caelia/tasks",undefined,"GET"),BrainAPI.request("/caelia/skills",undefined,"GET"),BrainAPI.request("/caelia/memory",undefined,"GET")]);
   if(BrainAPI.pass!==pass) return;
   const n={}, st=o.ok&&o.brain&&o.brain.tracker&&o.brain.tracker.stats;
+  if(j.ok&&j.tasks){ const d=j.tasks.filter(x=>x.status==="checked").length, w=j.tasks.filter(x=>x.status==="review").length; n.tasks={p:share(d,j.tasks.length),t:"Tasks done and checked",d:`${d} of ${j.tasks.length} tasks${w?`, ${w} waiting for you to check`:""}`}; }
+  if(k.ok&&k.skills){ const d=k.skills.filter(x=>x.learned).length; n.skills={p:share(d,k.skills.length),t:"Skills learned",d:`${d} of ${k.skills.length} skills`}; }
   if(m.ok&&m.containers){ const l=m.containers.filter(c=>c.name!=="Discard Log"), all=l.reduce((a,c)=>a+c.count,0), wait=l.reduce((a,c)=>a+(c.waiting||0),0);
     n.memory={p:share(all-wait,all),t:"Memory sorted and settled",d:`${all-wait} of ${all} memories, ${wait} waiting for you`}; }
   if(st&&st.total){ const by=st.byHow||{};
-    n.skills={p:share(by["self-learned"]||0,st.total),t:"Learned on her own",d:`${by["self-learned"]||0} of ${st.total} things in her tracker`};
+    n.own={p:share(by["self-learned"]||0,st.total),t:"Learned on her own",d:`${by["self-learned"]||0} of ${st.total} things in her tracker`};
     n.taught={p:share(by.taught||0,st.total),t:"Taught by you",d:`${by.taught||0} of ${st.total} things in her tracker`}; }
   const b=o.ok&&o.brain; sysData=b&&b.tracker&&b.tracker.timeline?{timeline:b.tracker.timeline,db:b.database,at:Date.now()}:null; renderSys();
   brainNums=n; paintPct(); if($("#learnMetrics")) $("#learnMetrics").innerHTML=numBars();
 }
 function numBars(){
-  const n=realNums(), c={memory:"#38e1ff",skills:"#b06bff",taught:"#ff6bd8"};
+  const n=realNums(), c={memory:"#38e1ff",skills:"#34e0a1",own:"#b06bff",taught:"#ff6bd8"};
   const h=Object.keys(c).filter(k=>n[k]&&n[k].p!==null).map(k=>`<div style="margin:10px 0"><div class="rowflex" style="justify-content:space-between;font-size:12px"><span>${n[k].t} <small style="color:var(--dim)">${esc(n[k].d)}</small></span><b>${n[k].p}%</b></div>
     <div class="cs-bar" style="margin:5px 0 0;flex:none"><i style="width:${n[k].p}%;background:${c[k]}"></i></div></div>`).join("");
   return h||`<p style="font-size:12px;color:var(--dim)">${BrainAPI.pass?"Her numbers couldn't be loaded just now.":"Sign in to see her real numbers."}</p>`;
@@ -921,7 +920,7 @@ function renderView(){
   if(mine){ $("#drawerTitle").textContent="△ "+mine.name; return openRoom(B,v); }
   $("#drawerTitle").textContent=VTITLES[v]||"";
   if(v!=="guest") leaveRoom();
-  ({chat:vChat,guest:vGuest,tasks:vTasks,apps:vApps,agents:vAgents,skills:vSkills,plugins:vPlugins,files:vFiles,
+  ({chat:vChat,guest:vGuest,tasks:window.vTasks,apps:vApps,agents:vAgents,skills:window.vSkills,plugins:vPlugins,files:vFiles,
     notes:vNotes,automations:vAutomations,analytics:vAnalytics,engines:vEngines,
     marketplace:vMarketplace,settings:vSettings}[v]||vDashboard)(B);
 }
@@ -963,28 +962,6 @@ function bindChat(target){
   $("#chatInput").onkeydown=e=>{ if(e.key==="Enter") send(); };
 }
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
-/* ---- TASKS ---- */
-function vTasks(B){
-  B.innerHTML=`<div class="card"><h4>New task</h4><div class="rowflex">
-    <input class="tinput" id="tTitle" placeholder="What needs doing?"><button class="btn" id="tAdd">Add</button></div></div>
-    <div class="card"><h4>Active Tasks</h4><div id="tList"></div></div>`;
-  const paint=()=>{ $("#tList").innerHTML=state.tasks.map(t=>`
-    <div class="listitem ${t.status==="complete"?"done":""}">
-      <button class="tgl ${t.status==="complete"?"on":""}" data-t="${t.id}"></button>
-      <div class="lt">${esc(t.title)}<div class="ls">${new Date(t.ts).toLocaleDateString()}</div></div>
-      <span class="pill ${t.status==="complete"?"done":"prog"}">${t.status.toUpperCase().replace(" ","&nbsp;")}</span>
-      <button class="x" data-del="${t.id}" style="width:26px;height:26px;font-size:12px">✕</button>
-    </div>`).join("")||`<p style="color:var(--faint);font-size:12px">No tasks yet.</p>`;
-    $$("#tList .tgl").forEach(b=>b.onclick=()=>{ const t=state.tasks.find(x=>x.id==b.dataset.t);
-      t.status=t.status==="complete"?"in progress":"complete";
-      if(t.status==="complete"){  } save(); paint(); logActivity("✓",`Task ${t.status}: ${t.title.slice(0,30)}`); });
-    $$("#tList [data-del]").forEach(b=>b.onclick=()=>{ state.tasks=state.tasks.filter(x=>x.id!=b.dataset.del); save(); paint(); });
-  };
-  $("#tAdd").onclick=()=>{ const i=$("#tTitle"),v=i.value.trim(); if(!v)return;
-    state.tasks.unshift({id:nid(),title:v,status:"in progress",ts:Date.now()}); save(); paint();
-    logActivity("✓",`New task: ${v.slice(0,34)}`); i.value=""; };
-  paint();
-}
 /* ---- APPS ---- */
 function vApps(B){
   B.innerHTML=`<div class="card"><h4>Connected Apps (${state.apps.length})</h4><div id="appList"></div>
@@ -1014,13 +991,6 @@ function vAgents(B){
     <div class="rowflex"><button class="btn" id="mGo">Send</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
     $("#mGo").onclick=()=>{ const t=$("#mTask").value.trim(); if(!t)return; closeModal();
       pushNeural("act",`Delegated to ${b.dataset.dlg}: ${t.slice(0,40)}`); logActivity("◉",`Delegated to ${b.dataset.dlg}`); toast(`Sent to ${b.dataset.dlg} — result returns here when the backend is live.`); }; });
-}
-/* ---- SKILLS ---- */
-function vSkills(B){
-  B.innerHTML=`<div class="card"><h4>Curated Skills</h4>${state.skills.map((s,i)=>`
-    <div class="listitem"><div class="lt">${esc(s.n)}</div><button class="tgl ${s.on?"on":""}" data-si="${i}"></button></div>`).join("")}</div>`;
-  $$("#drawerBody [data-si]").forEach(b=>b.onclick=()=>{ const s=state.skills[+b.dataset.si]; s.on=!s.on;
-    state.counters.skills=state.skills.filter(x=>x.on).length; save(); b.classList.toggle("on",s.on); renderCounters(); });
 }
 /* ---- PLUGINS ---- */
 function vPlugins(B){
@@ -1475,6 +1445,8 @@ save();
 </div>
 <script src="rooms.js"></script>
 <script src="memory.js"></script>
+<script src="skills.js"></script>
+<script src="tasks.js"></script>
 <script src="door.js"></script>
 </body>
 </html>

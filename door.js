@@ -119,9 +119,9 @@
   var ask=$("#askInput"), go=$("#askGo");
   function askViaDock(){ var q=ask.value.trim(); if(!q) return; ask.value=""; send(q); }
   go.onclick=askViaDock; ask.onkeydown=function(e){ if(e.key==="Enter") askViaDock(); };
-  /* the Chat count tile and the Ask button lead to the door and the box */
+  /* any other link to these two rooms leads to the door; the Chat circle around Caelia opens her chat */
   document.addEventListener("click",function(e){
     var el=e.target.closest&&e.target.closest('[data-view="chat"],[data-view="guest"]');
-    if(el&&!el.closest("#doorPanel")&&!el.closest("#drawer")){ e.stopPropagation(); e.preventDefault(); nudgeDoor(); }
+    if(el&&!el.closest("#doorPanel")&&!el.closest("#drawer")&&!el.closest("#sunStage")){ e.stopPropagation(); e.preventDefault(); nudgeDoor(); }
   },true);
 })();

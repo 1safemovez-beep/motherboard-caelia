@@ -452,7 +452,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
         <div id="crystalHint"></div>
         <div id="caeliaBtns">
           <button class="cbtn alt" data-cfn="presence">Caelia Presence</button>
-          <button class="cbtn alt" data-cfn="represent">Represent Alicia</button>
           <button class="cbtn alt" data-cfn="private">Private Caelia</button>
         </div>
       </section>
@@ -1150,10 +1149,6 @@ $$("#caeliaBtns .cbtn").forEach(b=>b.onclick=()=>{
   const f=b.dataset.cfn;
   if(f==="ask"){ $("#askInput").focus(); }
   else if(f==="presence"){ togglePresence(); }
-  else if(f==="represent"){ modal(`<h3>Represent Alicia</h3><div class="fld"><label>Mode</label>
-    <select class="tinput" id="mR">${["Caelia as herself","Representing Alicia — business","Representing Alicia — personal","Silent observer"].map(r=>`<option ${r===state.role?"selected":""}>${r}</option>`).join("")}</select></div>
-    <div class="rowflex"><button class="btn" id="mRGo">Set</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-    $("#mRGo").onclick=()=>{ state.role=$("#mR").value; save(); closeModal(); logActivity("🎭","Representation: "+state.role); toast("Caelia will represent you: "+state.role); }; }
   else if(f==="private"){ openView("chat",{priv:true}); }
 });
 function togglePresence(){ state.presence=!state.presence; save(); paintPresence();

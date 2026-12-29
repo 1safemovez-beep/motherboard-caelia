@@ -449,7 +449,6 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
           </svg>
         </button>
         <div id="caeliaBtns">
-          <button class="cbtn alt" data-cfn="presence">Caelia Presence</button>
           <button class="cbtn alt" data-cfn="private">Private Caelia</button>
         </div>
       </section>
@@ -1146,7 +1145,6 @@ function vDashboard(){ closeDrawer(); }
 $$("#caeliaBtns .cbtn").forEach(b=>b.onclick=()=>{
   const f=b.dataset.cfn;
   if(f==="ask"){ $("#askInput").focus(); }
-  else if(f==="presence"){ togglePresence(); }
   else if(f==="private"){ openView("chat",{priv:true}); }
 });
 function togglePresence(){ state.presence=!state.presence; save(); paintPresence();

@@ -75,6 +75,9 @@
   }
 
   /* ---- 5. Speech box at the bottom ---- */
+  /* the talk box never covers the end of a page: everything that scrolls leaves room for it, whatever its height */
+  var dock=$("#speechDock"), room=function(){ document.documentElement.style.setProperty("--dock",dock.offsetHeight+"px"); };
+  room(); if(window.ResizeObserver) new ResizeObserver(room).observe(dock);
   var reply=$("#dockReply"), inp=$("#dockInput"), sendBtn=$("#dockSend");
   function grow(){ inp.style.height="auto"; inp.style.height=Math.min(inp.scrollHeight,90)+"px"; }
   inp.addEventListener("input",grow);

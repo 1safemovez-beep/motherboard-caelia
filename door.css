@@ -112,3 +112,4 @@ body.side-open #sideBanner{transform:translateX(-102%);opacity:0;pointer-events:
 #drawerBody{padding-bottom:calc(var(--dock,118px) + 20px)}
 #sidebar{padding-bottom:calc(var(--dock,118px) + 10px)}
 body:has(#admin.open) #speechDock{display:none}
+body:has(#drawer.open) #installMotherboard,body:has(#admin.open) #installMotherboard{display:none!important}

@@ -211,11 +211,18 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 .sysbox .v{font-size:21px;font-weight:800;margin:3px 0}
 .sysbox .d{font-size:10.5px;color:var(--ok)}
 .sysbox svg.spark{width:100%;height:30px;margin-top:4px}
-#storageBarWrap{padding:4px 16px 8px}
-#storageTrack{height:14px;border-radius:999px;background:rgba(10,18,50,.9);border:1px solid var(--line);overflow:hidden}
-#storageFill{height:100%;width:68%;border-radius:999px;
-  background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple));box-shadow:0 0 14px rgba(56,225,255,.7)}
-#storageMeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);padding:8px 16px 13px}
+.sysnote{font-size:12px;color:var(--dim);margin:0;padding:6px 2px}
+.sparkbox{position:relative;margin-top:6px}.sparkbox svg.spark{display:block;margin:0;height:34px}
+.sparkbox svg.spark{animation:sparkin 1.4s ease-out both}
+#beatBox .sparkbox svg.spark{animation:none}
+.sysbox .v .d{display:block;font-weight:500;line-height:1.4}
+.sparkbox i{position:absolute;width:7px;height:7px;border-radius:50%;margin:-3.5px 0 0 -3.5px;animation:sparkdot 1.6s ease-in-out infinite}
+@keyframes sparkin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes sparkdot{50%{transform:scale(1.7);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.sparkbox svg.spark,.sparkbox i{animation:none}}
+@media(max-width:860px){#main>#sysrow{grid-template-columns:minmax(0,1fr)}.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbbar{display:flex;gap:2px;height:14px;border-radius:999px;overflow:hidden;background:rgba(10,18,50,.9)}
+.dbbar i{display:block;height:100%;min-width:3px;transition:width .8s}
 .legend{display:flex;gap:12px;flex-wrap:wrap;padding:0 16px 14px;font-size:10.5px;color:var(--dim)}
 .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
 
@@ -474,18 +481,12 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
   <!-- BOTTOM -->
   <div id="sysrow">
     <section class="panel">
-      <div class="ptitle">📈 System Overview <span style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">Last 7 Days ▾</span></div>
+      <div class="ptitle">📈 System Overview <span id="sysWhen" style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">Last 7 days</span></div>
       <div class="sysgrid" id="sysGrid"></div>
     </section>
     <section class="panel">
-      <div class="ptitle">🗄️ Storage Container</div>
-      <div id="storageBarWrap"><div id="storageTrack"><div id="storageFill"></div></div></div>
-      <div id="storageMeta"><span></span><span><b style="color:var(--txt)">68% Used</b><br>420 GB / 1 TB</span></div>
-      <div class="legend">
-        <span><i style="background:#38e1ff"></i>Files</span><span><i style="background:#b06bff"></i>Memory</span>
-        <span><i style="background:#ffcf5c"></i>Notes</span><span><i style="background:#8b7cf0"></i>Apps / Config</span>
-        <span><i style="background:#5b8cff"></i>Backups</span>
-      </div>
+      <div class="ptitle">🗄️ Caelia's Database</div>
+      <div id="dbBox" style="padding:2px 16px 14px"></div>
     </section>
   </div>
 </div><!-- /main -->
@@ -794,7 +795,7 @@ function paintPct(){
   $$("[data-pct]").forEach(e=>{ const x=n[e.dataset.pct], on=!!x&&x.p!==null; e.hidden=!on; e.textContent=on?x.p+"%":""; if(on) e.parentNode.title=`${x.t}: ${x.d}`; });
 }
 async function loadNums(){
-  const pass=BrainAPI.pass; if(!pass){ brainNums={}; return paintPct(); }
+  const pass=BrainAPI.pass; if(!pass){ brainNums={}; sysData=null; renderSys(); return paintPct(); }
   const [o,m]=await Promise.all([BrainAPI.request("/caelia/overview",undefined,"GET"),BrainAPI.request("/caelia/memory",undefined,"GET")]);
   if(BrainAPI.pass!==pass) return;
   const n={}, st=o.ok&&o.brain&&o.brain.tracker&&o.brain.tracker.stats;
@@ -803,6 +804,7 @@ async function loadNums(){
   if(st&&st.total){ const by=st.byHow||{};
     n.skills={p:share(by["self-learned"]||0,st.total),t:"Learned on her own",d:`${by["self-learned"]||0} of ${st.total} things in her tracker`};
     n.taught={p:share(by.taught||0,st.total),t:"Taught by you",d:`${by.taught||0} of ${st.total} things in her tracker`}; }
+  const b=o.ok&&o.brain; sysData=b&&b.tracker&&b.tracker.timeline?{timeline:b.tracker.timeline,db:b.database,at:Date.now()}:null; renderSys();
   brainNums=n; paintPct(); if($("#learnMetrics")) $("#learnMetrics").innerHTML=numBars();
 }
 function numBars(){
@@ -811,7 +813,8 @@ function numBars(){
     <div class="cs-bar" style="margin:5px 0 0;flex:none"><i style="width:${n[k].p}%;background:${c[k]}"></i></div></div>`).join("");
   return h||`<p style="font-size:12px;color:var(--dim)">${BrainAPI.pass?"Her numbers couldn't be loaded just now.":"Sign in to see her real numbers."}</p>`;
 }
-addEventListener("caelia-signed-in",loadNums); addEventListener("caelia-signed-out",()=>{ brainNums={}; paintPct(); });
+addEventListener("caelia-signed-in",loadNums); addEventListener("caelia-signed-out",()=>{ brainNums={}; sysData=null; paintPct(); renderSys(); });
+setInterval(()=>{ if(!document.hidden&&BrainAPI.pass) loadNums(); },60000);
 function buildOrbs(){
   const stage=$("#sunStage"), R=168;
   ORBS.forEach(o=>{
@@ -850,17 +853,43 @@ function renderPins(){
   }).join("");
   $$("#pinList .pinrow").forEach(el=>el.onclick=e=>{ if(e.target.classList.contains("dots"))return; openView("notes",{cat:el.dataset.cat}); });
 }
-function spark(color){
-  const p=[8,14,10,18,14,22,19,26]; const pts=p.map((v,i)=>`${i*14},${30-v}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+/* System Overview: real numbers from her brain. The first three graphs are her last 7 days; the fourth measures her brain live and moves while the page is open. */
+let sysData=null; const beats=[];
+const C7=["#38e1ff","#b06bff","#ff6bd8","#34e0a1","#ffcf5c","#5b8cff"];
+function spark(vals,color,label){
+  const max=Math.max(1,...vals), n=Math.max(1,vals.length-1), pt=vals.map((v,i)=>[+(i*96/n+2).toFixed(1),+(27-24*v/max).toFixed(1)]);
+  const line=pt.map(p=>p.join(",")).join(" "), last=pt[pt.length-1]||[2,27];
+  return `<div class="sparkbox" role="img" aria-label="${esc(label)}"><svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,29 ${line} ${last[0]},29" fill="${color}" opacity=".16"/><polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><i style="left:${last[0]}%;top:${last[1]/30*100}%;background:${color};box-shadow:0 0 8px ${color}"></i></div>`;
+}
+function week(tl,how,back){ // seven daily counts, oldest first; back=7 is the week before
+  const by=Object.fromEntries((tl||[]).map(d=>[d.day,d])), out=[];
+  for(let i=6+back;i>=back;i--){ const d=by[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]; out.push(d?how.reduce((a,h)=>a+(d[h]||0),0):0); }
+  return out;
 }
 function renderSys(){
-  const s=state.sys;
-  $("#sysGrid").innerHTML=`
-    <div class="sysbox"><small>Tasks Completed</small><div class="v">${s.tasks} <span class="d">↑ +${s.tasksD}%</span></div>${spark("#38e1ff")}</div>
-    <div class="sysbox"><small>Time Saved</small><div class="v">${s.time} <span style="font-size:13px">hrs</span> <span class="d">↑ +${s.timeD}%</span></div>${spark("#b06bff")}</div>
-    <div class="sysbox"><small>Apps Connected</small><div class="v">${s.apps} <span class="d">↑ +${s.appsD}</span></div>${spark("#5b8cff")}</div>
-    <div class="sysbox"><small>Automations Active</small><div class="v">${s.auto} <span class="d">↑ +${s.autoD}</span></div>${spark("#34e0a1")}</div>`;
+  const box=$("#sysGrid"), db=$("#dbBox");
+  if(!sysData){ const why=BrainAPI.pass?"Her numbers couldn't be loaded just now.":"Sign in to see her real numbers.";
+    box.innerHTML=`<p class="sysnote">${why}</p>`; db.innerHTML=`<p class="sysnote" style="margin:0">${why}</p>`; $("#sysWhen").textContent="Last 7 days"; return paintBeat(); }
+  const tl=sysData.timeline, sum=a=>a.reduce((x,y)=>x+y,0);
+  box.innerHTML=[["Things she took in",["taught","self-learned","prompted","unprompted"],C7[0]],["Learned on her own",["self-learned","unprompted"],C7[1]],["Taught by you",["taught"],C7[2]]].map(([t,how,c])=>{
+    const w=week(tl,how,0), n=sum(w), was=sum(week(tl,how,7));
+    return `<div class="sysbox"><small>${t}</small><div class="v">${n.toLocaleString()} <span class="d" style="color:var(--dim)">${was.toLocaleString()} the week before</span></div>${spark(w,c,t+", last 7 days: "+w.join(", "))}</div>`; }).join("");
+  $("#sysWhen").textContent="Last 7 days · updated "+new Date(sysData.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const d=sysData.db||{}, rows=(d.byDomain||[]).filter(x=>x.n>0), total=rows.reduce((a,x)=>a+x.n,0);
+  db.innerHTML=!d.connected?`<p class="sysnote" style="margin:0">Her database isn't answering right now.</p>`
+    :`<div class="sysbox" style="border:none;background:none;padding:0 0 8px"><div class="v">${(d.records||0).toLocaleString()} <span class="d" style="color:var(--dim)">records saved</span></div></div>
+      <div class="dbbar">${rows.map((x,i)=>`<i style="width:${100*x.n/total}%;background:${C7[i%6]}"></i>`).join("")}</div>
+      <div class="legend" style="padding:10px 0 0">${rows.slice(0,8).map((x,i)=>`<span><i style="background:${C7[i%6]}"></i>${esc(x.domain)} ${x.n}</span>`).join("")}</div>`;
+  paintBeat();
+}
+function paintBeat(){
+  let e=$("#beatBox"); if(!e){ e=document.createElement("div"); e.className="sysbox"; e.id="beatBox"; $("#sysGrid").append(e); }
+  const l=beats[beats.length-1], ok=beats.filter(b=>b!==null);
+  e.innerHTML=`<small>Her brain, live</small><div class="v">${l===undefined?"…":l===null?"Not answering":(l/1000).toFixed(1)+' sec<span class="d" style="color:var(--dim)">to answer a check</span>'}</div>${ok.length?spark(beats.map(b=>b===null?0:b),C7[3],"Seconds to answer, newest last"):""}`;
+}
+async function beat(){
+  if(document.hidden) return;
+  const t=performance.now(), r=await BrainAPI.health(); beats.push(r.ok&&r.brain&&r.brain.reachable?Math.round(performance.now()-t):null); if(beats.length>24) beats.shift(); paintBeat();
 }
 function renderNeural(){
   const tags={sens:["sens","SENSORY","#38e1ff"],act:["act","ACTION","#b06bff"],mem:["mem","MEMORY","#ff6bd8"]};
@@ -948,7 +977,7 @@ function vTasks(B){
     </div>`).join("")||`<p style="color:var(--faint);font-size:12px">No tasks yet.</p>`;
     $$("#tList .tgl").forEach(b=>b.onclick=()=>{ const t=state.tasks.find(x=>x.id==b.dataset.t);
       t.status=t.status==="complete"?"in progress":"complete";
-      if(t.status==="complete"){ state.sys.tasks++; } save(); paint(); renderSys(); logActivity("✓",`Task ${t.status}: ${t.title.slice(0,30)}`); });
+      if(t.status==="complete"){  } save(); paint(); logActivity("✓",`Task ${t.status}: ${t.title.slice(0,30)}`); });
     $$("#tList [data-del]").forEach(b=>b.onclick=()=>{ state.tasks=state.tasks.filter(x=>x.id!=b.dataset.del); save(); paint(); });
   };
   $("#tAdd").onclick=()=>{ const i=$("#tTitle"),v=i.value.trim(); if(!v)return;
@@ -1431,7 +1460,7 @@ $("#privSend").onclick=()=>{ const v=$("#privInput").value.trim(); if(!v)return;
   state.privDiscuss.unshift({t:v,ts:Date.now()}); save(); paintPriv(); $("#privInput").value=""; };
 
 /* ================= INIT ================= */
-buildOrbs(); loadNums(); renderActivity(); renderPins(); renderSys(); renderNeural(); paintPresence();
+buildOrbs(); loadNums(); renderActivity(); renderPins(); renderSys(); renderNeural(); paintPresence(); beat(); setTimeout(beat,3000); setInterval(beat,10000);
 if(state.voiceOut) $("#speakToggle").style.boxShadow="var(--glow-c)";
 save();
 </script>

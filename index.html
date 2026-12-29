@@ -379,7 +379,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 <aside id="sidebar">
   <button class="navitem active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></button>
   <button class="navitem" data-act="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Upload a File</span></button>
-  <button class="navitem" data-act="newnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Create a Note</span></button>
+  <button class="navitem" data-view="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Notes</span></button>
   <button class="navitem" data-act="runeval"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>Run Evaluation</span></button>
   <button class="navitem" data-act="buildapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11L4 6.5M12 11l8-4.5M12 11v9"/></svg><span>Build an App</span></button>
   <button class="navitem" data-act="newauto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Start Automation</span></button>
@@ -889,7 +889,7 @@ $$(".navitem[data-view]").forEach(n=>n.onclick=()=>openView(n.dataset.view));
 document.addEventListener("click",e=>{ const el=e.target.closest("[data-view]"); if(el&&!el.classList.contains("navitem")&&!el.classList.contains("orb")&&!el.classList.contains("count")&&!el.classList.contains("engcard")) openView(el.dataset.view); });
 
 let privateRooms=[]; // filled from the backend once Alicia is signed in, emptied when she signs out
-const VTITLES={chat:"💬 Chat with Caelia",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files & Downloads",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
+const VTITLES={chat:"💬 Chat with Caelia",guest:"🚪 Guest Room",tasks:"✓ Tasks",apps:"▦ Apps",agents:"◉ Agents",skills:"★ Skills",plugins:"🔗 Plugins & Connectors",files:"📄 Files for Caelia",notes:"📝 Notes",memory:"🧠 Memory",automations:"⚙ Automations",analytics:"📊 Analytics",engines:"🧊 Engines",marketplace:"🛒 Marketplace",settings:"⚙ Settings"};
 
 function renderView(){
   const v=drawerView, B=$("#drawerBody");
@@ -902,11 +902,12 @@ function renderView(){
     marketplace:vMarketplace,settings:vSettings}[v]||vDashboard)(B);
 }
 /* ---- CHAT ---- */
-function uploadSaid(name,r){
-  if(r.ok&&r.brain&&r.brain.sent) return "Caelia received "+name+".";
-  if(r.ok&&r.brain) return r.brain.note||"Saved, but Caelia did not receive it.";
-  if(r.error==="SIGNED_OUT") return "Saved on this device only. Sign in so Caelia can receive files.";
-  return "Saved on this device only. Caelia could not be reached ("+(r.error||"error")+").";
+// What really happened to a file, in a few words: [status, message].
+function uploadSaid(r){
+  if(r.ok&&r.brain&&r.brain.sent) return ["sent",/\bread it\b/.test(r.brain.note||"")?"Read, and saved in her study notes":"Saved in her study notes"];
+  if(r.ok&&r.brain) return ["no",r.brain.note||"Caelia did not receive it."];
+  if(r.error==="SIGNED_OUT") return ["no","Not sent. Sign in so Caelia can receive files."];
+  return ["no","Not sent. Caelia could not be reached."];
 }
 function memorySaid(r){
   if(r.ok&&r.brain&&r.brain.sent) return "Saved. Caelia has it.";
@@ -1008,23 +1009,37 @@ function vPlugins(B){
 }
 /* ---- FILES ---- */
 function vFiles(B){
-  B.innerHTML=`<div class="card"><h4>Upload</h4>
-    <div class="rowflex"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Caelia reads and learns from uploads.</span></div></div>
-    <div class="card"><h4>Files (${state.files.length})</h4><div id="fList"></div></div>
-    <div class="card"><h4>⬇ Downloads</h4><p style="font-size:11px;color:var(--dim)">Exports and generated reports land here.</p><div id="dList"></div></div>`;
-  const paint=()=>{ $("#fList").innerHTML=state.files.map((f,i)=>`
-    <div class="listitem"><div class="lt"><b>${esc(f.n)}</b><div class="ls">${esc(f.t)} · ${(f.s/1024).toFixed(1)} KB</div></div>
-    <button class="btn sm ghost" data-dl="${i}">Download</button></div>`).join("")||`<p style="color:var(--faint);font-size:12px">No files yet.</p>`;
-    $$("#fList [data-dl]").forEach(b=>b.onclick=()=>{ const f=state.files[+b.dataset.dl];
-      if(f.data){ const a=document.createElement("a"); a.href=f.data; a.download=f.n; a.click(); }
-      else toast("File metadata only — original bytes were not retained for this upload."); }); };
-  $("#fUp").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{
-    [...fp.files].forEach(file=>{ const rd=new FileReader();
-      rd.onload=()=>{ state.files.unshift({n:file.name,t:file.type||"file",s:file.size,data:file.size<800000?rd.result:null});
-        state.counters.files++; save(); paint(); renderCounters(); logActivity("📄",`File uploaded: ${file.name.slice(0,30)}`);
-        toast("Sending to Caelia…"); BrainAPI.upload(file).then(r=>toast(uploadSaid(file.name,r))); };
-      rd.readAsDataURL(file); }); fp.value=""; }; fp.click(); };
-  paint();
+  B.innerHTML=`<div class="card"><h4>Give Caelia a file</h4>
+    <input class="tinput" id="fNote" maxlength="500" placeholder="Note to her about it (optional)" aria-label="Note to Caelia about the file">
+    <div class="rowflex" style="margin-top:8px"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Text files, PDFs and pictures.</span></div>
+    <div id="fList" style="margin-top:8px"></div></div>`;
+  paintFiles();
+  $("#fUp").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{ const note=$("#fNote")?$("#fNote").value.trim():""; if($("#fNote")) $("#fNote").value="";
+    [...fp.files].forEach(file=>{ const f={id:nid()+"-"+Math.random().toString(36).slice(2,7),n:file.name,t:file.type||"file",s:file.size,note,data:null,st:"no",say:"Not sent yet."};
+      state.files.unshift(f); logActivity("📄",`File for Caelia: ${file.name.slice(0,30)}`); sendFile(f,file); }); fp.value=""; }; fp.click(); };
+}
+const sending=new Set(); let sureFile="";
+/* A small copy stays on this device only until Caelia has the file, so a failed one can be sent again. */
+async function sendFile(f,file){
+  sending.add(f.id); paintFiles();
+  if(!f.data&&file.size<800000) f.data=await new Promise(ok=>{ const rd=new FileReader(); rd.onload=()=>ok(rd.result); rd.onerror=()=>ok(null); rd.readAsDataURL(file); });
+  save();
+  const [st,said]=uploadSaid(await BrainAPI.upload(file)); f.st=st; f.say=said;
+  if(st==="sent"){ f.data=null;
+    if(f.note){ const m=await BrainAPI.saveMemory(`About the file ${f.n}: ${f.note}`); if(!(m.ok&&m.brain&&m.brain.sent)) f.say+=". Your note did not reach her: "+f.note; else f.note=""; } }
+  sending.delete(f.id); save(); paintFiles();
+}
+function paintFiles(){
+  const box=$("#fList"); if(!box) return;
+  state.files.forEach(f=>{ if(!f.id) f.id=nid()+"-"+Math.random().toString(36).slice(2,7); });
+  box.innerHTML=state.files.map(f=>{ const busy=sending.has(f.id), ok=f.st==="sent";
+    return `<div class="listitem"><div class="lt"><b>${esc(f.n)}</b><div class="ls" style="color:var(--${busy?"dim":ok?"ok":"warn"})">${busy?"Sending to Caelia…":(ok?"✓ ":"")+esc(f.say||"From before. No record that Caelia got it.")}</div></div>
+    ${busy?"":`${!ok&&f.data?`<button class="btn sm" data-fsend="${esc(f.id)}">Send</button>`:""}<button class="btn sm ghost" data-frm="${esc(f.id)}">${sureFile===f.id?"Tap again to remove":"Remove"}</button>`}</div>`; }).join("");
+  $$("#fList [data-fsend]").forEach(b=>b.onclick=async()=>{ const f=state.files.find(x=>x.id===b.dataset.fsend);
+    try{ const blob=await (await fetch(f.data)).blob(); sendFile(f,new File([blob],f.n,{type:f.t.includes("/")?f.t:blob.type})); }catch(e){ toast("Choose the file again to send it."); } });
+  $$("#fList [data-frm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.frm, f=state.files.find(x=>x.id===id);
+    if(f.st!=="sent"&&sureFile!==id){ sureFile=id; return paintFiles(); }
+    sureFile=""; state.files=state.files.filter(x=>x.id!==id); save(); paintFiles(); }); // clears this list only; what she saved stays with her
 }
 /* ---- NOTES ---- */
 function vNotes(B){
@@ -1162,7 +1177,7 @@ function buildApp(){ modal(`<h3>Build an App</h3>
   $("#bGo").onclick=()=>{ const n=$("#bN").value.trim(); if(!n)return;
     state.apps.push({n,u:$("#bU").value.trim()}); state.counters.apps=state.apps.length; save(); closeModal();
     logActivity("▦","App plugged in: "+n); toast(n+" is now a satellite."); }; }
-const SIDE_ACTS={upload:()=>openView("files"),newnote:()=>openView("notes"),runeval:()=>openView("engines"),buildapp:buildApp,newauto:()=>openView("automations")};
+const SIDE_ACTS={upload:()=>openView("files"),runeval:()=>openView("engines"),buildapp:buildApp,newauto:()=>openView("automations")};
 $$("#sidebar [data-act]").forEach(b=>b.onclick=()=>SIDE_ACTS[b.dataset.act]());
 /* ================= ENGINE CARDS AND + BUTTONS ================= */
 $$(".engcard").forEach(el=>el.onclick=()=>openView("engines",{eng:el.dataset.eng}));

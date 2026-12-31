@@ -572,7 +572,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
         <p class="note">Names only. Values are never stored here — Alicia enters them at the service itself.</p>
       </div>
       <div class="acard">
-        <h4><span class="lk">📁</span> Safe Folder</h4>
+        <h4><span class="lk">📁</span> Safe Folder</h4><p class="note" data-shared></p>
         <div id="safeFiles" style="font-size:12px"></div>
         <button class="btn sm ghost" id="safeUpload" style="margin-top:8px">+ Protect a file</button>
       </div>
@@ -615,7 +615,7 @@ Acceptance is never surrender, weakness, or approval of what is wrong.</div>
         <p class="note">Sets when, what, and how Caelia represents Alicia.</p>
       </div>
       <div class="acard">
-        <h4><span class="lk">💰</span> Money Matters</h4>
+        <h4><span class="lk">💰</span> Money Matters</h4><p class="note" data-shared></p>
         <div class="rowflex" style="margin-bottom:8px">
           <button class="btn sm ghost" data-mtab="bills" style="flex:1">Bills</button>
           <button class="btn sm ghost" data-mtab="revenue" style="flex:1">Revenue</button>
@@ -759,7 +759,7 @@ const seed=()=>({
 });
 let state;
 try{ state=JSON.parse(localStorage.getItem(LSKEY))||seed(); }catch(e){ state=seed(); }
-const save=()=>{ try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){} if(typeof paintPct==="function") try{ paintPct(); }catch(e){} };
+const save=()=>{ try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){} if(typeof paintPct==="function") try{ paintPct(); }catch(e){} if(window.boardsChanged) boardsChanged(); };
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let _id=1000; const nid=()=>++_id+Date.now()%100000;
@@ -964,10 +964,10 @@ function bindChat(target){
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
 /* ---- APPS ---- */
 function vApps(B){
-  B.innerHTML=`<div class="card"><h4>Connected Apps (${state.apps.length})</h4><div id="appList"></div>
+  B.innerHTML=`<div class="card"><h4>Your apps (${state.apps.length})</h4>${sharedLine()}<div id="appList"></div>
     <div class="rowflex" style="margin-top:8px"><input class="tinput" id="appName" placeholder="App name">
     <input class="tinput" id="appUrl" placeholder="URL"><button class="btn sm" id="appAdd">Plug in</button></div>
-    <p style="font-size:11px;color:var(--faint);margin-top:8px">Apps plug in as satellites — the motherboard only tracks Worth, Status, Revenue.</p></div>
+    <p style="font-size:11px;color:var(--faint);margin-top:8px">This is the list of your apps. Their sales and results are not sent here yet.</p></div>
     <div class="card"><h4>What Caelia needs to function</h4><div id="reqList"></div></div>`;
   const paint=()=>{ $("#appList").innerHTML=state.apps.map((a,i)=>`
     <div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.u||"")}</div></div>
@@ -982,25 +982,18 @@ function vApps(B){
 }
 /* ---- AGENTS ---- */
 function vAgents(B){
-  B.innerHTML=`<div class="card"><h4>Agents</h4>${state.agents.map(a=>`
+  B.innerHTML=`<div class="card"><h4>Agents</h4>${sharedLine()}${state.agents.map(a=>`
     <div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.r)}</div></div>
     <button class="btn sm ghost" data-dlg="${esc(a.n)}">Delegate</button></div>`).join("")}
-    <p style="font-size:11px;color:var(--faint)">Delegation Switchboard: Caelia bridges specialized tasks to agents in their own containers and brings the result back. <span class="backendTag">BACKEND</span></p></div>`;
+    <p style="font-size:11px;color:var(--faint)">Handing work to them is not wired yet. For now this is only a list.</p></div>`;
   $$("#drawerBody [data-dlg]").forEach(b=>b.onclick=()=>{
     modal(`<h3>Delegate to ${esc(b.dataset.dlg)}</h3><div class="fld"><label>Task</label><input class="tinput" id="mTask"></div>
     <div class="rowflex"><button class="btn" id="mGo">Send</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
     $("#mGo").onclick=()=>{ const t=$("#mTask").value.trim(); if(!t)return; closeModal();
-      pushNeural("act",`Delegated to ${b.dataset.dlg}: ${t.slice(0,40)}`); logActivity("◉",`Delegated to ${b.dataset.dlg}`); toast(`Sent to ${b.dataset.dlg} — result returns here when the backend is live.`); }; });
+      pushNeural("act",`Delegated to ${b.dataset.dlg}: ${t.slice(0,40)}`); logActivity("◉",`Delegated to ${b.dataset.dlg}`); toast(`Written down only. ${b.dataset.dlg} is not wired to get work yet.`); }; });
 }
 /* ---- PLUGINS ---- */
-function vPlugins(B){
-  B.innerHTML=`<div class="card"><h4>Plugins &amp; Connectors</h4>
-    <p style="font-size:11px;color:var(--dim);margin-bottom:8px">No coding required. Least-privilege: connectors only see what they need.</p>
-    ${state.plugins.map((p,i)=>`<div class="listitem"><div class="lt">${esc(p.n)}</div><button class="tgl ${p.on?"on":""}" data-pi="${i}"></button></div>`).join("")}</div>`;
-  $$("#drawerBody [data-pi]").forEach(b=>b.onclick=()=>{ const p=state.plugins[+b.dataset.pi]; p.on=!p.on;
-    state.counters.plugins=state.plugins.filter(x=>x.on).length; save(); b.classList.toggle("on",p.on); renderCounters();
-    logActivity("🔗",`${p.n} ${p.on?"connected":"disconnected"}`); });
-}
+function vPlugins(B){ vConnections(B); }
 /* ---- FILES ---- */
 function vFiles(B){
   B.innerHTML=`<div class="card"><h4>Give Caelia a file</h4>
@@ -1043,10 +1036,10 @@ function vNotes(B){
     <div class="fld" style="margin-bottom:8px"><select class="tinput" id="nCat">${PINCATS.concat(["Q4 Planning","Travel & Family","Wellness & Fitness","Client Projects","Work Administration"]).map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("")}</select></div>
     <div class="fld" style="margin-bottom:8px"><textarea class="tinput" id="nBody" rows="3" placeholder="Write..."></textarea></div>
     <button class="btn" id="nAdd">Pin note</button></div>
-    <div class="card"><h4>Pinned Notes</h4><div id="nList"></div></div>`;
+    <div class="card"><h4>Pinned Notes</h4>${sharedLine()}<div id="nList"></div></div>`;
   const paint=()=>{ const list=cat?state.notes.filter(n=>n.cat===cat):state.notes;
     $("#nList").innerHTML=list.map(n=>`
-    <div class="listitem"><div class="lt"><b>${esc(n.title)}</b><div class="ls">${esc(n.cat)} · ${esc(n.body.slice(0,60))}</div></div>
+    <div class="listitem"><div class="lt"><b>${esc(n.title)}</b><div class="ls">${esc(n.cat)}${n.by==="Caelia"?" · from Caelia":""} · ${esc(n.body.slice(0,60))}</div></div>
     <button class="x" data-nd="${n.id}" style="width:26px;height:26px;font-size:12px">✕</button></div>`).join("")||`<p style="color:var(--faint);font-size:12px">Nothing pinned here yet.</p>`;
     $$("#nList [data-nd]").forEach(b=>b.onclick=()=>{ state.notes=state.notes.filter(x=>x.id!=b.dataset.nd); save(); paint(); renderPins(); }); };
   $("#nAdd").onclick=()=>{ const t=$("#nTitle").value.trim(); if(!t)return;
@@ -1060,8 +1053,8 @@ function vAutomations(B){
   B.innerHTML=`<div class="card"><h4>New automation</h4><div class="rowflex">
     <input class="tinput" id="aName" placeholder="Name"><select class="tinput" id="aCat" style="max-width:170px">${AUTOCATS.map(c=>`<option>${c}</option>`).join("")}</select>
     <button class="btn sm" id="aAdd">Create</button></div>
-    <p style="font-size:11px;color:var(--faint);margin-top:6px">Scheduled + triggered, running 24/7 in the background.</p></div>
-    <div class="card"><h4>Automations</h4><div id="aList"></div></div>`;
+    <p style="font-size:11px;color:var(--faint);margin-top:6px">This is a list for now. Nothing here runs by itself yet.</p></div>
+    <div class="card"><h4>Automations</h4>${sharedLine()}<div id="aList"></div></div>`;
   const paint=()=>{ $("#aList").innerHTML=state.automations.map(a=>`
     <div class="listitem"><div class="lt"><b>${esc(a.name)}</b><div class="ls">${esc(a.cat)}</div></div>
     <button class="tgl ${a.on?"on":""}" data-ab="${a.id}"></button></div>`).join("");
@@ -1392,13 +1385,13 @@ function paintTomOld(){
 function paintTokens(){ $("#tokenList").innerHTML=state.tokens.map(t=>`<div class="kv"><span>🗝 ${esc(t.n)}</span><b>NAME ONLY</b></div>`).join("")||`<p style="font-size:11px;color:var(--faint)">No tokens stored.</p>`; }
 $("#tokenAdd").onclick=()=>{ const v=$("#tokenName").value.trim(); if(!v)return;
   state.tokens.push({n:v,ts:Date.now()}); save(); paintTokens(); $("#tokenName").value=""; toast("Token name stored. Enter the value at the service itself."); };
-function paintSafe(){ $("#safeFiles").innerHTML=state.safeFiles.map(f=>`<div class="kv"><span>📁 ${esc(f.n)}</span><b>PROTECTED</b></div>`).join("")||`<p style="font-size:11px;color:var(--faint)">Safe folder is empty.</p>`; }
-$("#safeUpload").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{ [...fp.files].forEach(f=>{
-  state.safeFiles.push({n:f.name,ts:Date.now()}); }); save(); paintSafe(); fp.value=""; toast("Filed in the safe folder."); }; fp.click(); };
+function paintSafe(){ $("#safeFiles").innerHTML=state.safeFiles.map(f=>`<div class="kv"><span>📁 ${esc(f.n)}</span><b>${f.locked?"LOCKED IN":"NAME ONLY"}</b></div>`).join("")||`<p style="font-size:11px;color:var(--faint)">Safe folder is empty.</p>`; }
+$("#safeUpload").onclick=()=>{ const fp=$("#filePick"); fp.onchange=async()=>{ const l=[...fp.files]; fp.value=""; toast("Locking it in…"); const bad=[];
+  for(const f of l){ const e=await lockFile(f); if(e) bad.push(e); } paintSafe(); toast(bad.length?bad[0]:"Locked in the private container.",5000); }; fp.click(); };
 function paintSoul(){ /* soul lessons shown inline as activity */ }
-$("#soulAdd").onclick=()=>{ const v=$("#soulInput").value.trim(); if(!v)return;
-  state.soul.push({t:v,ts:Date.now()}); save();
-  $("#soulInput").value=""; paintTeach(); pushNeural("mem","Soul lesson: "+v.slice(0,40)); logActivity("💜","Soul lesson taught"); toast("Lesson added to her soul."); };
+$("#soulAdd").onclick=async()=>{ const v=$("#soulInput").value.trim(), b=$("#soulAdd"); if(!v||b.disabled)return; b.disabled=true;
+  const sent=await teachDirective("Soul lesson: "+v); b.disabled=false; if(!sent) return; // it goes to her brain, and counts once Alicia approves it under Tutors & Lessons
+  state.soul.push({t:v,ts:Date.now(),sent:true}); save(); $("#soulInput").value=""; };
 $("#failsafeSend").onclick=async()=>{ const v=$("#failsafeInput").value.trim(); if(!v)return;
   const r=await BrainAPI.failsafe(v); state.failsafe.unshift({t:v,ts:Date.now()}); save(); paintFailsafe();
   $("#failsafeInput").value=""; logActivity("🚨","Failsafe prompt sent"); toast(r.note); };
@@ -1445,6 +1438,7 @@ save();
 </div>
 <script src="rooms.js"></script>
 <script src="memory.js"></script>
+<script src="boards.js"></script>
 <script src="skills.js"></script>
 <script src="tasks.js"></script>
 <script src="door.js"></script>

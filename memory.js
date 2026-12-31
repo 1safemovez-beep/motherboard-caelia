@@ -27,7 +27,7 @@
   function one(){
     const L=M.doubts, e=$m("mmOne"); if(!L.length) return e.replaceChildren(el("p","Nothing needs you right now.","note")); at=at%L.length; const d=L[at], c=el("div",undefined,"cs-ev"); c.style.overflowWrap="anywhere";
     const q=el("div",d.ask); q.style.cssText="font-size:15px;font-weight:700;line-height:1.4"; c.append(q);
-    const more=[d.kind==="rule"?"This would change how she behaves.":"", d.guess?"Her best guess: "+d.guess:"", d.kind==="disagree"?"Newer: "+d.new+"  |  Older: "+d.old:"", d.why?"Why she asks: "+d.why:""].filter(Boolean);
+    const more=[d.kind==="rule"?"This would change how she behaves.":"", d.guess?(d.kind==="rule"?"What she thinks: ":"Her best guess: ")+d.guess:"", d.kind==="disagree"?"Newer: "+d.new+"  |  Older: "+d.old:"", d.why?"Why she asks: "+d.why:""].filter(Boolean);
     for(const m of more){ const s=el("small",m); s.style.cssText="display:block;color:var(--dim);margin-top:4px"; c.append(s); }
     const yes=d.kind==="disagree"?"Keep the newer":"Yes", no=d.kind==="disagree"?"Keep the older":"No"; if(d.kind!=="doubt"||d.guess) c.append(btn(yes,()=>settle({id:d.id,what:"yes"},"Done.")));
     c.append(btn(no,()=>settle({id:d.id,what:"no"},"Done."))); if(L.length>1) c.append(btn("Skip",()=>{ at++; one(); }));

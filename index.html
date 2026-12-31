@@ -904,7 +904,7 @@ let drawerView="dashboard", drawerArg=null;
 function openView(v,arg){ if(v==="memory") return openMemory(); drawerView=v; drawerArg=arg||null;
   $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view===v||(v==="dashboard"&&n.dataset.view==="dashboard")));
   if(v==="dashboard"){ $("#drawer").classList.remove("open"); return; }
-  renderView(); $("#drawer").classList.add("open"); }
+  renderView(); $("#drawer").classList.add("open"); if(window.viewExtras) viewExtras(v); }
 function closeDrawer(){ if(window.leaveRoom) leaveRoom(); $("#drawer").classList.remove("open"); $$(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view==="dashboard")); }
 $("#drawerClose").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeDrawer(); closeModal(); $("#admin").classList.remove("open"); }});
@@ -927,7 +927,7 @@ function renderView(){
 /* ---- CHAT ---- */
 // What really happened to a file, in a few words: [status, message].
 function uploadSaid(r){
-  if(r.ok&&r.brain&&r.brain.sent) return ["sent",/\bread it\b/.test(r.brain.note||"")?"Read, and saved in her study notes":"Saved in her study notes"];
+  if(r.ok&&r.brain&&r.brain.sent) return ["sent",r.brain.note||"Caelia has it."];
   if(r.ok&&r.brain) return ["no",r.brain.note||"Caelia did not receive it."];
   if(r.error==="SIGNED_OUT") return ["no","Not sent. Sign in so Caelia can receive files."];
   return ["no","Not sent. Caelia could not be reached."];
@@ -998,7 +998,7 @@ function vPlugins(B){ vConnections(B); }
 function vFiles(B){
   B.innerHTML=`<div class="card"><h4>Give Caelia a file</h4>
     <input class="tinput" id="fNote" maxlength="500" placeholder="Note to her about it (optional)" aria-label="Note to Caelia about the file">
-    <div class="rowflex" style="margin-top:8px"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Text files, PDFs and pictures.</span></div>
+    <div class="rowflex" style="margin-top:8px"><button class="btn" id="fUp">Choose files</button><span style="font-size:11px;color:var(--faint)">Text, PDF, Word, Excel, PowerPoint and pictures.</span></div>
     <div id="fList" style="margin-top:8px"></div></div>`;
   paintFiles();
   $("#fUp").onclick=()=>{ const fp=$("#filePick"); fp.onchange=()=>{ const note=$("#fNote")?$("#fNote").value.trim():""; if($("#fNote")) $("#fNote").value="";
@@ -1439,6 +1439,7 @@ save();
 <script src="rooms.js"></script>
 <script src="memory.js"></script>
 <script src="boards.js"></script>
+<script src="jobs.js"></script>
 <script src="skills.js"></script>
 <script src="tasks.js"></script>
 <script src="door.js"></script>

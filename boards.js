@@ -64,12 +64,20 @@
     box().innerHTML=r.connections.map(c=>`<div class="listitem"><div class="lt"><b>${esc(c.name)}</b>${c.needs||c.why?`<div class="ls" style="white-space:normal">${esc(c.needs?"Needs: "+c.needs:c.why)}</div>`:""}</div><b style="font-size:10.5px;text-align:right;color:var(--${S[c.state][1]})">${S[c.state][0]}</b></div>`).join("")
       +`<p class="note" style="margin-top:8px">“Connected” only shows after she has used it herself. To check them all, tell her: test your connections.</p>`;
   };
-  /* Safe Folder: the file itself is locked in the private container. Reading it back takes the puzzle. */
+  /* Safe Folder: the file itself is locked in the private container. Alicia reads it back with the puzzle; Caelia can open it only while Alicia is talking to her.
+     Phone photos are big, so a smaller copy is stored, still sharp enough to read. The photo on the phone is not touched. */
+  const MAX=3*1024*1024;
+  async function smaller(file){
+    if(!/^image\//.test(file.type)||(file.size<=1200000&&/jpeg|png|webp|gif/.test(file.type))) return file;
+    try{ const p=await createImageBitmap(file,{imageOrientation:"from-image"}), k=Math.min(1,2200/Math.max(p.width,p.height)), c=document.createElement("canvas"); c.width=Math.round(p.width*k); c.height=Math.round(p.height*k);
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(p,0,0,c.width,c.height); return await new Promise(ok=>c.toBlob(b=>ok(b||file),"image/jpeg",.85)); }catch(e){ return file; }
+  }
   window.lockFile=async function(file){
-    if(!BrainAPI.pass) return "Sign in first."; if(file.size>1400000) return file.name+" is too big. The limit is 1.4 MB.";
-    const b64=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(",")[1]||""); f.onerror=no; f.readAsDataURL(file); }).catch(()=>"");
-    if(!b64) return file.name+" could not be read."; const r=await BrainAPI.request("/caelia/boards/safe/file",{name:file.name,mime:file.type,contentBase64:b64});
-    if(!r.ok) return file.name+" was not saved. "+(r.note||""); state.safeFiles.push({n:file.name,ts:Date.now(),locked:true}); save(); return null;
+    if(!BrainAPI.pass) return "Sign in first."; const f=await smaller(file);
+    if(/heic|heif/i.test(f.type)) return file.name+" is a HEIC photo, which can't be read. Save it as JPEG first."; if(f.size>MAX) return file.name+" is too big. The limit is 3 MB.";
+    const b64=await new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=no; r.readAsDataURL(f); }).catch(()=>"");
+    if(!b64) return file.name+" could not be read."; const r=await BrainAPI.request("/caelia/boards/safe/file",{name:file.name,mime:f.type||file.type,contentBase64:b64});
+    if(!r.ok) return file.name+" was not saved. "+(r.note||""); state.safeFiles=state.safeFiles.filter(o=>o.locked||o.n!==file.name); state.safeFiles.push({n:file.name,ts:Date.now(),locked:true}); save(); return null;
   };
   addEventListener("caelia-signed-in",sync); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) sync(); });
   setInterval(()=>{ if(!document.hidden) sync(); },60000); sync();

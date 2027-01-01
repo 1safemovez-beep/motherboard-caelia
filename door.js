@@ -25,7 +25,7 @@
 
   /* ---- 2. The door ---- */
   var panel=$("#doorPanel"), doorBtn=$("#doorBtn"), inside=$("#doorInside");
-  function openDoor(){ panel.classList.add("open"); doorBtn.setAttribute("aria-expanded","true"); inside.hidden=false; }
+  function openDoor(){ panel.classList.add("open"); doorBtn.setAttribute("aria-expanded","true"); inside.hidden=false; setTimeout(function(){ if(panel.classList.contains("open")) $("#doorChoices").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"}); },reduce?0:900); } // the talk bar at the bottom must not cover the three rooms
   function closeDoor(){ panel.classList.remove("open"); doorBtn.setAttribute("aria-expanded","false"); inside.hidden=true; }
   doorBtn.addEventListener("click",function(){ panel.classList.contains("open")?closeDoor():openDoor(); });
   $("#doorClose").addEventListener("click",closeDoor);

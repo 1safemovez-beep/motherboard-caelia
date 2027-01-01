@@ -93,7 +93,7 @@
   }
   $("#dockCopy").addEventListener("click",async function(){
     var sel=(window.getSelection&&String(getSelection()))||"";
-    var t=sel.trim()||reply.textContent;
+    var t=sel.trim()||reply.innerText;
     say(await copyText(t)?(sel.trim()?"Copied the part you selected.":"Copied."):"Could not copy. Select the words and use your phone's copy.");
   });
   $("#dockPaste").addEventListener("click",async function(){

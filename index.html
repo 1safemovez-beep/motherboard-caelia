@@ -947,7 +947,7 @@ function chatHTML(target){ return `
       <button class="btn" id="chatSend">Send</button>
     </div></div>`; }
 function bindChat(target){
-  const log=$("#chatLog");
+  const log=$("#chatLog"); log.dataset.target=target;
   const msgs=target==="private"?state.privChat||(state.privChat=[]):state.chat;
   log.innerHTML=msgs.map(m=>`<div class="msg ${m.who==="sys"?"her":m.who}">${m.who==="u"?esc(m.text):showPretty(m.text)}</div>`).join("")||`<div class="msg sys">Welcome. Type below or tap the microphone to talk with Caelia.</div>`;
   log.scrollTop=log.scrollHeight;
@@ -956,7 +956,7 @@ function bindChat(target){
     msgs.push({who:"u",text:t}); save(); bindChat(target);
     logActivity("💬",`Chat with Caelia: ${t.slice(0,34)}`);
     const r=await BrainAPI.chat(t);
-    msgs.push({who:"sys",text:r.ok?(r.reply||r.answer||r.note||"Caelia received the message."):(r.note||r.error||"Backend unavailable")}); save(); if($("#chatLog")===log) bindChat(target); if(r.ok) BrainAPI.speak(msgs[msgs.length-1].text);
+    msgs.push({who:"sys",text:r.ok?(r.reply||r.answer||r.note||"Caelia received the message."):(r.note||r.error||"Backend unavailable")}); save(); if($("#chatLog")&&$("#chatLog").dataset.target===target) bindChat(target); if(r.ok) BrainAPI.speak(msgs[msgs.length-1].text);
     if(target!=="private") pushNeural(r.ok?"act":"mem",r.ok?"Caelia Brain responded":"Message held locally — backend unavailable");
   };
   $("#chatSend").onclick=send;

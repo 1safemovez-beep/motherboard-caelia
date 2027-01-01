@@ -28,17 +28,18 @@
       <details data-jopen ${open===j.id||going?"open":""}><summary style="font-size:12.5px;margin-top:6px">Steps and log</summary>${j.planMind?small("Planned by: "+j.planMind+(j.reportMind?" · Report by: "+j.reportMind:"")):""}${j.steps.map(x=>step(j,x)).join("")}<div style="margin-top:6px">${j.log.slice(-15).map(l=>small(new Date(l.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+"  "+l.text)).join("")}</div></details></div>`;
   }
   function paint(){
-    const box=$j("jbList"); if(!box) return; const a=document.activeElement; if(a&&box.contains(a)&&a.value) return;
+    const box=$j("jbList"); if(!box) return; const a=document.activeElement; const again=()=>{ clearTimeout(t); if(J.jobs.some(j=>["working","waiting"].includes(j.status))) t=setTimeout(()=>load().catch(again),4000); }; again(); if(a&&box.contains(a)&&a.value) return;
+    const kept={}; box.querySelectorAll("[data-job] input").forEach(i=>{ if(i.value) kept[i.closest("[data-job]").dataset.job+(i.dataset.jbetter!==undefined?"b":"s")]=i.value; }); // words typed but not sent are kept
     const L=J.jobs, over=j=>["done","stopped"].includes(j.status), newest=L.find(j=>j.status==="done"), now=L.filter(j=>!over(j)||j===newest), past=L.filter(j=>over(j)&&j!==newest);
     box.innerHTML=(now.map(job).join("")||`<p class="note">No job is going.</p>`)+(past.length?`<details style="margin-top:10px"><summary style="font-size:12.5px">Finished (${past.length})</summary>${past.map(job).join("")}</details>`:"");
-    clearTimeout(t); if(L.some(j=>["working","waiting"].includes(j.status))) t=setTimeout(()=>load().catch(()=>{}),4000);
+    box.querySelectorAll("[data-job] input").forEach(i=>{ const v=kept[i.closest("[data-job]").dataset.job+(i.dataset.jbetter!==undefined?"b":"s")]; if(v) i.value=v; });
   }
   async function load(){ if(!$j("jbList")||!BrainAPI.pass) return; J=await api("/jobs"); paint(); }
-  const run=async(f)=>{ if(busy) return; busy=true; const n=$j("jbNote"); try{ if(n) n.textContent=""; await f(); }catch(e){ if(n) n.textContent=e.message; else toast(e.message); } busy=false; };
+  const run=async(f)=>{ if(busy) return toast("One moment, still working on the last tap."); busy=true; const n=$j("jbNote"); try{ if(n) n.textContent=""; await f(); }catch(e){ if(n) n.textContent=e.message; else toast(e.message); } busy=false; };
   function tasks(B){
     const c=card("jbCard","Give Caelia a job",`<textarea class="tinput" id="jbNew" rows="2" maxlength="2000" placeholder="What do you want done?" aria-label="What do you want done?"></textarea><button class="btn" id="jbGo" type="button" style="margin-top:8px">Start</button><p class="note" style="margin-top:8px">She works out the steps, picks who does each one, and asks you before anything is sent, paid, posted or deleted.</p><p id="jbNote" role="status" style="font-size:13px;color:var(--warn);margin:6px 0 0"></p><div id="jbList"></div>`); B.prepend(c);
     $j("jbGo").onclick=()=>run(async()=>{ const v=$j("jbNew").value.trim(); if(!v) return void($j("jbNote").textContent="Say what you want done."); await api("/jobs",{task:v}); $j("jbNew").value=""; await load(); });
-    c.addEventListener("click",e=>{ const b=e.target.closest("[data-jdo]"); if(!b) return; const box=b.closest("[data-job]"), i=box.querySelector(b.dataset.jdo==="better"?"[data-jbetter]":"[data-jsay]"), words=i?i.value.trim():undefined; if(["answer","better"].includes(b.dataset.jdo)&&!words) return void($j("jbNote").textContent="Type your answer first."); if(i) i.value=""; run(async()=>{ await api("/jobs/"+encodeURIComponent(box.dataset.job)+"/"+b.dataset.jdo,{words}); await load(); }); });
+    c.addEventListener("click",e=>{ const b=e.target.closest("[data-jdo]"); if(!b) return; const box=b.closest("[data-job]"), i=box.querySelector(b.dataset.jdo==="better"?"[data-jbetter]":"[data-jsay]"), words=i?i.value.trim():undefined; if(["answer","better"].includes(b.dataset.jdo)&&!words) return void($j("jbNote").textContent="Type your answer first."); run(async()=>{ await api("/jobs/"+encodeURIComponent(box.dataset.job)+"/"+b.dataset.jdo,{words}); if(i) i.value=""; await load(); }); });
     c.addEventListener("toggle",e=>{ if(e.target.matches&&e.target.matches("[data-jopen]")) open=e.target.open?e.target.closest("[data-job]").dataset.job:""; },true); run(load);
   }
   const ST={connected:["CONNECTED","ok"],here:["CAELIA","ok"],"not connected":["NOT CONNECTED","dim"],"ready, never used":["READY, NEVER USED","cyan"],"not working":["NOT WORKING","warn"],"waiting for Alicia":["WAITING FOR YOU","warn"]};

@@ -60,7 +60,16 @@
       $j("flRest").onclick=()=>run(async()=>{ const x=await api("/files/rest",{}); toast(x.started?x.started+" to go through.":"Nothing left from before."); n=0; ft=setTimeout(go,3000); }); clearTimeout(ft); if(n++<60) ft=setTimeout(go,r.files.some(f=>f.status==="reading")?3000:9000); }); go();
   }
   /* Called each time a page of the side drawer opens. */
+  /* One tap from Agents or Automations: it becomes a real job, and the page shows it working. */
+  window.giveJob=async(task,icon,said)=>{ if(!BrainAPI.pass) return toast("Sign in first."); try{ await api("/jobs",{task}); logActivity(icon,said); openView("tasks"); toast("Caelia has it. Watch it here."); }catch(x){ toast(x.message); } };
+  /* Are the apps up? Checked when this opens or when Alicia taps, and every check is kept so the graph is real. */
+  function apps(){
+    const box=$j("appUp"); if(!box) return; if(!BrainAPI.pass){ box.innerHTML=`<p class="sysnote">Sign in to see your apps.</p>`; return; }
+    box.innerHTML=`<h4>Are they up?</h4><p class="sysnote" role="status">Checking…</p>`;
+    api("/apps/check",{}).then(r=>{ const e=$j("appUp"); if(!e) return; e.innerHTML=`<h4>Are they up?</h4>`+(r.apps.map(a=>{ const h=(a.history||[]).slice(-24); return `<div class="sysbox" style="margin-bottom:8px"><div class="rowflex" style="justify-content:space-between"><b style="font-size:13px;overflow-wrap:anywhere">${esc(a.app)}</b><span class="pill" style="color:var(--${a.up?"ok":"warn"});border:1px solid currentColor">${a.up?"UP":"NOT UP"}</span></div>${small(a.up?(a.ms/1000).toFixed(1)+" seconds to answer"+(a.title?" · "+a.title:""):a.why||"did not answer")}${h.length>1?spark(h.map(x=>x.up?x.ms:0),a.up?"#34e0a1":"#ffcf5c",a.app+", speed of the last "+h.length+" checks"):small("The line starts after the next check.")}</div>`; }).join("")||small(r.note||"No app on the list has a web address yet."))+`<button class="btn sm ghost" type="button" id="appAgain">Check again</button>`+small("Up and speed only. Sales and visits need each app to send them."); $j("appAgain").onclick=apps; }).catch(x=>{ const e=$j("appUp"); if(e) e.innerHTML=`<h4>Are they up?</h4>${small(x.message,"warn")}`; });
+  }
   window.viewExtras=function(v){
+    if(v==="apps"||v==="analytics") apps();
     clearTimeout(t); clearTimeout(ft); const f={tasks,agents,plugins:map,files}[v], B=document.getElementById("drawerBody"); if(!f||!B||!BrainAPI.pass) return; busy=false; f(B);
   };
   addEventListener("caelia-signed-out",()=>{ J=null; clearTimeout(t); clearTimeout(ft); for(const id of ["jbCard","agMap","bmMap","flKept"]){ const e=$j(id); if(e) e.remove(); } });

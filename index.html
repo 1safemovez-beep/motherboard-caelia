@@ -266,6 +266,7 @@ header{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 18px;
 .msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;margin-bottom:10px}
 .msg.u{align-self:flex-end;background:linear-gradient(135deg,rgba(56,225,255,.25),rgba(91,140,255,.2));border:1px solid var(--line)}
 .msg.c{align-self:flex-start;background:rgba(24,34,84,.8);border:1px solid var(--line2)}
+.msg.her{align-self:stretch;max-width:100%;background:linear-gradient(135deg,rgba(56,225,255,.10),rgba(176,107,255,.12));border:1px solid rgba(140,90,255,.55);color:#fff;overflow-wrap:anywhere}
 .msg.sys{align-self:stretch;background:linear-gradient(135deg,rgba(56,225,255,.10),rgba(176,107,255,.12));border:1px solid rgba(140,90,255,.55);color:#ffffff;font-size:13px;text-align:left;box-shadow:0 0 18px rgba(91,140,255,.16)}
 #chatBox{display:flex;flex-direction:column;flex:1;min-height:300px}
 #chatLog{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:6px 2px;max-height:46vh}
@@ -942,20 +943,20 @@ function chatHTML(target){ return `
   <div class="card"><b style="font-size:12px;color:var(--dim)">Live Brain mode: this chat calls the brain endpoint when it is running. <span class="backendTag">BACKEND</span></b></div>
   <div id="chatBox"><div id="chatLog"></div>
     <div class="rowflex" style="margin-top:8px">
-      <input class="tinput" id="chatInput" placeholder="Ask ${target==="private"?"Caelia privately":"Caelia"} anything...">
+      <input class="tinput" id="chatInput" placeholder="Ask ${target==="private"?"Caelia privately":"Caelia"} anything...">${window.chatMicHTML||""}
       <button class="btn" id="chatSend">Send</button>
     </div></div>`; }
 function bindChat(target){
   const log=$("#chatLog");
   const msgs=target==="private"?state.privChat||(state.privChat=[]):state.chat;
-  log.innerHTML=msgs.map(m=>`<div class="msg ${m.who}">${esc(m.text)}</div>`).join("")||`<div class="msg sys">Welcome. Type below or tap the microphone to talk with Caelia.</div>`;
+  log.innerHTML=msgs.map(m=>`<div class="msg ${m.who==="sys"?"her":m.who}">${m.who==="u"?esc(m.text):showPretty(m.text)}</div>`).join("")||`<div class="msg sys">Welcome. Type below or tap the microphone to talk with Caelia.</div>`;
   log.scrollTop=log.scrollHeight;
   const send=async()=>{
-    const inp=$("#chatInput"), t=inp.value.trim(); if(!t)return; inp.value="";
+    const inp=$("#chatInput"), t=inp.value.trim(); if(!t)return; micStop(); hushCaelia(); inp.value="";
     msgs.push({who:"u",text:t}); save(); bindChat(target);
     logActivity("💬",`Chat with Caelia: ${t.slice(0,34)}`);
     const r=await BrainAPI.chat(t);
-    msgs.push({who:"sys",text:r.ok?(r.reply||r.answer||r.note||"Caelia received the message."):(r.note||r.error||"Backend unavailable")}); save(); bindChat(target);
+    msgs.push({who:"sys",text:r.ok?(r.reply||r.answer||r.note||"Caelia received the message."):(r.note||r.error||"Backend unavailable")}); save(); if($("#chatLog")===log) bindChat(target); if(r.ok) BrainAPI.speak(msgs[msgs.length-1].text);
     if(target!=="private") pushNeural(r.ok?"act":"mem",r.ok?"Caelia Brain responded":"Message held locally — backend unavailable");
   };
   $("#chatSend").onclick=send;
@@ -963,15 +964,18 @@ function bindChat(target){
 }
 function vChat(B){ B.innerHTML=chatHTML("main"); bindChat("main"); }
 /* ---- APPS ---- */
+// The web address, from its own box or from the name when the name is one ("qvtrellis.com").
+function siteOf(a){ const ok=(t)=>/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[\/?#]\S*)?$/i.test(t)?(/^https?:/i.test(t)?t:"https://"+t):""; return ok((a.u||"").trim())||ok((a.n||"").trim()); }
 function vApps(B){
   B.innerHTML=`<div class="card"><h4>Your apps (${state.apps.length})</h4>${sharedLine()}<div id="appList"></div>
     <div class="rowflex" style="margin-top:8px"><input class="tinput" id="appName" placeholder="App name">
-    <input class="tinput" id="appUrl" placeholder="URL"><button class="btn sm" id="appAdd">Plug in</button></div>
-    <p style="font-size:11px;color:var(--faint);margin-top:8px">This is the list of your apps. Their sales and results are not sent here yet.</p></div>
+    <input class="tinput" id="appUrl" placeholder="Web address, like qvtrellis.com"><button class="btn sm" id="appAdd">Plug in</button></div>
+    <p style="font-size:11px;color:var(--faint);margin-top:8px">Caelia can open these and see if they are up. Sales and visits only show once an app sends them here, and none do yet.</p></div>
+    <div class="card" id="appUp"></div>
     <div class="card"><h4>What Caelia needs to function</h4><div id="reqList"></div></div>`;
   const paint=()=>{ $("#appList").innerHTML=state.apps.map((a,i)=>`
-    <div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.u||"")}</div></div>
-    <span class="pill info">SATELLITE</span><button class="x" data-ai="${i}" style="width:26px;height:26px;font-size:12px">✕</button></div>`).join("");
+    <div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.u||"No web address yet")}</div></div>
+    ${siteOf(a)?`<a class="btn sm ghost" href="${esc(siteOf(a))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open</a>`:""}<button class="x" data-ai="${i}" style="width:26px;height:26px;font-size:12px">✕</button></div>`).join("");
     $$("#appList [data-ai]").forEach(b=>b.onclick=()=>{ state.apps.splice(+b.dataset.ai,1); state.counters.apps=state.apps.length; save(); paint(); renderCounters(); }); };
   $("#appAdd").onclick=()=>{ const n=$("#appName").value.trim(); if(!n)return;
     state.apps.push({n,u:$("#appUrl").value.trim()}); state.counters.apps=state.apps.length; save(); paint(); renderCounters();
@@ -985,12 +989,11 @@ function vAgents(B){
   B.innerHTML=`<div class="card"><h4>Agents</h4>${sharedLine()}${state.agents.map(a=>`
     <div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.r)}</div></div>
     <button class="btn sm ghost" data-dlg="${esc(a.n)}">Delegate</button></div>`).join("")}
-    <p style="font-size:11px;color:var(--faint)">Handing work to them is not wired yet. For now this is only a list.</p></div>`;
+    <p style="font-size:11px;color:var(--faint)">Delegate gives Caelia the job in that agent's role. Watch it in Tasks.</p></div>`;
   $$("#drawerBody [data-dlg]").forEach(b=>b.onclick=()=>{
     modal(`<h3>Delegate to ${esc(b.dataset.dlg)}</h3><div class="fld"><label>Task</label><input class="tinput" id="mTask"></div>
     <div class="rowflex"><button class="btn" id="mGo">Send</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
-    $("#mGo").onclick=()=>{ const t=$("#mTask").value.trim(); if(!t)return; closeModal();
-      pushNeural("act",`Delegated to ${b.dataset.dlg}: ${t.slice(0,40)}`); logActivity("◉",`Delegated to ${b.dataset.dlg}`); toast(`Written down only. ${b.dataset.dlg} is not wired to get work yet.`); }; });
+    $("#mGo").onclick=()=>{ const t=$("#mTask").value.trim(); if(!t)return; closeModal(); giveJob(`For ${b.dataset.dlg}: ${t}`,"◉",`Delegated to ${b.dataset.dlg}`); }; });
 }
 /* ---- PLUGINS ---- */
 function vPlugins(B){ vConnections(B); }
@@ -1039,7 +1042,7 @@ function vNotes(B){
     <div class="card"><h4>Pinned Notes</h4>${sharedLine()}<div id="nList"></div></div>`;
   const paint=()=>{ const list=cat?state.notes.filter(n=>n.cat===cat):state.notes;
     $("#nList").innerHTML=list.map(n=>`
-    <div class="listitem"><div class="lt"><b>${esc(n.title)}</b><div class="ls">${esc(n.cat)}${n.by==="Caelia"?" · from Caelia":""} · ${esc(n.body.slice(0,60))}</div></div>
+    <div class="listitem"><div class="lt">${n.body?`<details><summary><b>${esc(n.title)}</b></summary><div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0">${esc(n.body)}</div></details>`:`<b>${esc(n.title)}</b>`}<div class="ls">${esc(n.cat)}${n.by==="Caelia"?" · from Caelia":""}</div></div>
     <button class="x" data-nd="${n.id}" style="width:26px;height:26px;font-size:12px">✕</button></div>`).join("")||`<p style="color:var(--faint);font-size:12px">Nothing pinned here yet.</p>`;
     $$("#nList [data-nd]").forEach(b=>b.onclick=()=>{ state.notes=state.notes.filter(x=>x.id!=b.dataset.nd); save(); paint(); renderPins(); }); };
   $("#nAdd").onclick=()=>{ const t=$("#nTitle").value.trim(); if(!t)return;
@@ -1053,13 +1056,12 @@ function vAutomations(B){
   B.innerHTML=`<div class="card"><h4>New automation</h4><div class="rowflex">
     <input class="tinput" id="aName" placeholder="Name"><select class="tinput" id="aCat" style="max-width:170px">${AUTOCATS.map(c=>`<option>${c}</option>`).join("")}</select>
     <button class="btn sm" id="aAdd">Create</button></div>
-    <p style="font-size:11px;color:var(--faint);margin-top:6px">This is a list for now. Nothing here runs by itself yet.</p></div>
+    <p style="font-size:11px;color:var(--faint);margin-top:6px">Run now gives it to Caelia as a job. Nothing runs by itself on a timer.</p></div>
     <div class="card"><h4>Automations</h4>${sharedLine()}<div id="aList"></div></div>`;
   const paint=()=>{ $("#aList").innerHTML=state.automations.map(a=>`
     <div class="listitem"><div class="lt"><b>${esc(a.name)}</b><div class="ls">${esc(a.cat)}</div></div>
-    <button class="tgl ${a.on?"on":""}" data-ab="${a.id}"></button></div>`).join("");
-    $$("#aList [data-ab]").forEach(b=>b.onclick=()=>{ const a=state.automations.find(x=>x.id==b.dataset.ab); a.on=!a.on;
-      state.counters.automations=state.automations.filter(x=>x.on).length; save(); b.classList.toggle("on",a.on); renderCounters(); }); };
+    <button class="btn sm" data-ab="${a.id}">Run now</button></div>`).join("")||`<p style="font-size:12px;color:var(--faint)">None yet.</p>`;
+    $$("#aList [data-ab]").forEach(b=>b.onclick=()=>{ const a=state.automations.find(x=>x.id==b.dataset.ab); if(a) giveJob(`Run this now, one time: ${a.name}${a.cat?" ("+a.cat+")":""}`,"⚙️",`Automation run: ${a.name}`); }); };
   $("#aAdd").onclick=()=>{ const v=$("#aName").value.trim(); if(!v)return;
     state.automations.unshift({id:nid(),name:v,cat:$("#aCat").value,on:true});
     state.counters.automations=state.automations.filter(x=>x.on).length; save(); paint(); renderCounters();
@@ -1070,7 +1072,7 @@ function vAutomations(B){
 function vAnalytics(B){
   B.innerHTML=`<div class="card"><h4>Caelia's Self-Analytics</h4>${numBars()}</div>
     <div class="card"><h4>Connected-App Analytics</h4>
-    <div class="ph" data-ph="app analytics"><b>App Analytics</b>Plug in an app to light this up</div></div>
+    <div id="appUp"></div></div>
     <div class="card"><h4>Renter / Shop Analytics</h4>
     <div class="ph" data-ph="renter analytics"><b>Renter Analytics</b>Design open — central or per-renter dashboards</div></div>`;
   $$("#drawerBody .ph").forEach(p=>p.onclick=()=>toast(`"${p.dataset.ph}" is a labeled placeholder — ready for a future app.`));
@@ -1108,7 +1110,7 @@ function vEngines(B){
 /* ---- MARKETPLACE ---- */
 function vMarketplace(B){
   B.innerHTML=`<div class="card"><h4>Marketplace</h4>
-    <div class="ph" data-ph="marketplace listings"><b>Listings open soon</b>Tools, skills and services will appear here</div></div>
+    ${state.apps.filter(a=>siteOf(a)&&/bazaar|mall|market|shop|store/i.test(a.n+" "+(a.u||""))).map(a=>`<div class="listitem"><div class="lt"><b>${esc(a.n)}</b><div class="ls">${esc(a.u||"")}</div></div><a class="btn sm" href="${esc(siteOf(a))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open</a></div>`).join("")||`<p style="font-size:12px;color:var(--dim)">Put your mall on the Apps list with its web address and it opens from here.</p>`}</div>
     <div class="card"><h4>Ad Decisions</h4>
     <div class="ph" data-ph="ad decisions"><b>Undecided</b>Alicia hasn't placed ads inside or outside yet</div></div>`;
   $$("#drawerBody .ph").forEach(p=>p.onclick=()=>toast(`"${p.dataset.ph}" is a labeled placeholder.`));
@@ -1125,8 +1127,7 @@ function vSettings(B){
     <p style="font-size:11px;color:var(--faint)">Mic input: header mic button. Full voice server attaches with the backend. <span class="backendTag">BACKEND</span></p></div>
     <div class="card"><h4>Danger zone</h4>
     <button class="btn danger sm" id="wipeBtn">Reset local demo data</button></div>`;
-  $("#vTgl").onclick=e=>{ state.voiceOut=!state.voiceOut; save(); e.target.classList.toggle("on",state.voiceOut);
-    toast(state.voiceOut?"Voice output on.":"Voice output off."); };
+  $("#vTgl").onclick=e=>{ setVoice(!state.voiceOut); e.target.classList.toggle("on",state.voiceOut); };
   $("#wipeBtn").onclick=()=>{ if(confirm("Reset all local dashboard data?")){ localStorage.removeItem(LSKEY); location.reload(); } };
 }
 function vDashboard(){ closeDrawer(); }
@@ -1436,6 +1437,7 @@ save();
     <button type="button" class="dockbtn go" id="dockSend">Send</button>
   </div>
 </div>
+<script src="talk.js"></script>
 <script src="rooms.js"></script>
 <script src="memory.js"></script>
 <script src="boards.js"></script>

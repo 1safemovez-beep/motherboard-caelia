@@ -57,22 +57,7 @@
   }
   paintOwnerOnly(); addEventListener("caelia-signed-in",paintOwnerOnly); addEventListener("caelia-signed-out",paintOwnerOnly);
 
-  /* ---- 4. Caelia moves on her own ---- */
-  var core=$("#sunCore");
-  if(core&&!reduce){
-    core.style.transition="translate 4.2s ease-in-out, rotate 4.2s ease-in-out";
-    var rnd=function(a,b){ return a+Math.random()*(b-a); };
-    var wander=function(){
-      var away=core.classList.contains("away");
-      if(!document.hidden&&!away){
-        var r=30;
-        core.style.translate=rnd(-r,r).toFixed(1)+"px "+rnd(-r*.8,r*.8).toFixed(1)+"px";
-        core.style.rotate=rnd(-3,3).toFixed(1)+"deg";
-      } else { core.style.translate="0px 0px"; core.style.rotate="0deg"; }
-      setTimeout(wander,rnd(3600,6200));
-    };
-    setTimeout(wander,900);
-  }
+  /* ---- 4. The gliding of her picture is off (Alicia, Dec 31): she should move the way she does in the live ---- */
 
   /* ---- 5. Speech box at the bottom ---- */
   /* the talk box never covers the end of a page: everything that scrolls leaves room for it, whatever its height */
@@ -81,9 +66,9 @@
   var reply=$("#dockReply"), inp=$("#dockInput"), sendBtn=$("#dockSend");
   function grow(){ inp.style.height="auto"; inp.style.height=Math.min(inp.scrollHeight,90)+"px"; }
   inp.addEventListener("input",grow);
-  function showReply(t,busy){ reply.textContent=t; reply.classList.toggle("busy",!!busy); reply.scrollTop=0; }
+  function showReply(t,busy){ reply.innerHTML=showPretty(t); reply.classList.toggle("busy",!!busy); reply.scrollTop=0; }
   async function send(text){
-    var t=(text!==undefined?text:inp.value).trim(); if(!t) return;
+    var t=(text!==undefined?text:inp.value).trim(); if(!t) return; micStop(); hushCaelia();
     inp.value=""; grow(); sendBtn.disabled=true; showReply("…",true);
     try{
       if(!BrainAPI.pass){ showReply("Caelia answers her owner and invited guests. The Guest Room is through the door."); sendBtn.disabled=false; return; }
